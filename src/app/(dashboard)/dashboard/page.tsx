@@ -1,20 +1,29 @@
-import WelcomeBanner from "@/components/dashboard/WelcomeBanner";
-import StatsGrid from "@/components/dashboard/StatsGrid";
-import QuickActions from "@/components/dashboard/QuickActions";
+import Hero from "@/components/dashboard/Hero";
+import PromptComposer from "@/components/dashboard/PromptComposer";
+import QuickTemplates from "@/components/dashboard/QuickTemplates";
 import RecentProjects from "@/components/dashboard/RecentProjects";
 
+
 export default function DashboardPage() {
+
   return (
-    <div className="space-y-6">
-      <WelcomeBanner />
 
-      <StatsGrid />
+    <div className="space-y-10">
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <RecentProjects />
 
-        <QuickActions />
-      </div>
+      <Hero />
+
+
+      <PromptComposer />
+
+
+      <QuickTemplates />
+
+
+      <RecentProjects />
+
+
     </div>
+
   );
 }

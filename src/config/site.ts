@@ -1,6 +1,14 @@
 export const siteConfig = {
-  name: "HackMind AI Copilot",
-  tagline: "Your AI Copilot for Winning Hackathons",
+  name: "HackMind AI",
   description:
-    "Plan, build, collaborate, and ship hackathon projects faster with AI.",
+    "Your AI-powered copilot for hackathons, projects, research, and innovation.",
+  url: "https://hackmind-ai.vercel.app",
+
+  links: {
+    github: "https://github.com/shreyvirmani/HackMind-AI",
+  },
+
+  creator: {
+    name: "HackMind AI Team",
+  },
 };

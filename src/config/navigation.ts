@@ -1,35 +1,49 @@
-import {
-  LayoutDashboard,
-  FolderKanban,
-  Sparkles,
-  BarChart3,
-  Settings,
-} from "lucide-react";
-
 export const navigation = [
   {
     title: "Dashboard",
     href: "/dashboard",
-    icon: LayoutDashboard,
+    icon: "Home",
   },
+
+  {
+    title: "AI Copilot",
+    href: "/copilot",
+    icon: "Sparkles",
+  },
+
   {
     title: "Projects",
     href: "/projects",
-    icon: FolderKanban,
+    icon: "FolderKanban",
   },
+
   {
-    title: "AI Workspace",
-    href: "/workspace",
-    icon: Sparkles,
+    title: "Idea Generator",
+    href: "/ideas",
+    icon: "BrainCircuit",
   },
+
   {
-    title: "Analytics",
-    href: "/analytics",
-    icon: BarChart3,
+    title: "Documentation",
+    href: "/docs",
+    icon: "FileText",
   },
+
+  {
+    title: "Team Workspace",
+    href: "/team",
+    icon: "Users",
+  },
+
+  {
+    title: "Launch",
+    href: "/launch",
+    icon: "Rocket",
+  },
+
   {
     title: "Settings",
     href: "/settings",
-    icon: Settings,
+    icon: "Settings",
   },
 ];
