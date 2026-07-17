@@ -1,285 +1,147 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   Sparkles,
-  Paperclip,
   ArrowUp,
-  BrainCircuit,
-  Search,
-  Code2,
-  FileText,
+  Loader2,
 } from "lucide-react";
 
-import { useState } from "react";
-
-
-const agents = [
-  {
-    name: "Idea Agent",
-    icon: BrainCircuit,
-    color: "text-purple-400",
-  },
-  {
-    name: "Research Agent",
-    icon: Search,
-    color: "text-cyan-400",
-  },
-  {
-    name: "Builder Agent",
-    icon: Code2,
-    color: "text-blue-400",
-  },
-  {
-    name: "Docs Agent",
-    icon: FileText,
-    color: "text-green-400",
-  },
-];
-
+import { buildProject } from "@/services/workflow";
 
 export default function PromptComposer() {
+  const router = useRouter();
 
-  const [prompt,setPrompt]=useState("");
+  const [idea, setIdea] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [selected,setSelected]=useState("Idea Agent");
+  async function handleBuildProject() {
+    if (!idea.trim()) {
+      alert("Please enter your project idea.");
+      return;
+    }
 
+    try {
+      setLoading(true);
+
+      const result = await buildProject(idea);
+
+      console.log("Workflow Result:", result);
+
+      sessionStorage.setItem(
+        "hackmind-workflow",
+        JSON.stringify(result)
+      );
+
+      sessionStorage.setItem(
+        "hackmind-idea",
+        idea
+      );
+
+      router.push("/generation");
+    } catch (error) {
+      console.error(error);
+      alert("Failed to generate project. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-
     <section
       className="
-        rounded-3xl
-        border
-        border-white/10
-        bg-white/[0.03]
-        p-6
-        backdrop-blur-xl
-      "
+      rounded-3xl
+      border
+      border-white/10
+      bg-white/[0.03]
+      backdrop-blur-xl
+      p-8
+    "
     >
-
-
-      {/* Header */}
-      <div
-        className="
-          mb-5
+      <div className="flex items-center gap-3 mb-6">
+        <div
+          className="
+          h-12
+          w-12
+          rounded-2xl
+          bg-gradient-to-br
+          from-cyan-400
+          to-blue-600
           flex
           items-center
-          gap-3
+          justify-center
         "
-      >
-
-        <div
-          className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-xl
-            bg-gradient-to-br
-            from-cyan-400
-            to-blue-600
-          "
         >
-
-          <Sparkles
-            size={20}
-            className="text-white"
-          />
-
+          <Sparkles className="text-white" size={22} />
         </div>
-
 
         <div>
-
-          <h2
-            className="
-              font-semibold
-              text-white
-            "
-          >
-            Ask HackMind
+          <h2 className="text-xl font-semibold text-white">
+            Build Your Next Project
           </h2>
 
-
-          <p
-            className="
-              text-sm
-              text-zinc-500
-            "
-          >
-            Your AI project development partner
+          <p className="text-zinc-500 text-sm">
+            Describe your startup, hackathon or AI idea.
           </p>
-
-
         </div>
-
       </div>
 
-
-
-
-      {/* Agent Selector */}
-
-      <div
+      <textarea
+        value={idea}
+        onChange={(e) => setIdea(e.target.value)}
+        rows={6}
+        placeholder="Example: Build an AI platform that helps students find hackathon teammates..."
         className="
-          mb-5
+        w-full
+        rounded-2xl
+        border
+        border-white/10
+        bg-black/30
+        p-5
+        text-white
+        placeholder:text-zinc-600
+        outline-none
+        resize-none
+      "
+      />
+
+      <div className="flex justify-end mt-6">
+        <button
+          onClick={handleBuildProject}
+          disabled={loading}
+          className="
           flex
-          flex-wrap
+          items-center
           gap-2
+          rounded-xl
+          bg-gradient-to-r
+          from-cyan-500
+          to-blue-600
+          px-6
+          py-3
+          font-semibold
+          text-white
+          transition-all
+          hover:scale-105
+          disabled:opacity-60
+          disabled:cursor-not-allowed
         "
-      >
-
-        {agents.map((agent)=>{
-
-          const Icon=agent.icon;
-
-          const active =
-            selected===agent.name;
-
-
-          return (
-
-            <button
-              key={agent.name}
-              onClick={()=>setSelected(agent.name)}
-              className={`
-                flex
-                items-center
-                gap-2
-                rounded-xl
-                border
-                px-3
-                py-2
-                text-sm
-                transition
-
-                ${
-                  active
-                  ?
-                  "border-blue-500/40 bg-blue-500/10 text-white"
-                  :
-                  "border-white/10 bg-white/[0.02] text-zinc-400 hover:text-white"
-                }
-
-              `}
-            >
-
-              <Icon
-                size={16}
-                className={agent.color}
-              />
-
-
-              {agent.name}
-
-
-            </button>
-
-          );
-
-        })}
-
-
-      </div>
-
-
-
-
-      {/* Input */}
-
-      <div
-        className="
-          relative
-          rounded-2xl
-          border
-          border-white/10
-          bg-black/30
-          p-4
-        "
-      >
-
-        <textarea
-
-          value={prompt}
-
-          onChange={(e)=>setPrompt(e.target.value)}
-
-          placeholder={`Ask ${selected} to help build your project...`}
-
-          rows={4}
-
-          className="
-            w-full
-            resize-none
-            bg-transparent
-            text-white
-            outline-none
-            placeholder:text-zinc-600
-          "
-
-        />
-
-
-
-        <div
-          className="
-            mt-3
-            flex
-            items-center
-            justify-between
-          "
         >
-
-          <button
-            className="
-              rounded-xl
-              p-2
-              text-zinc-400
-              transition
-              hover:bg-white/10
-              hover:text-white
-            "
-          >
-
-            <Paperclip size={19}/>
-
-          </button>
-
-
-
-          <button
-            className="
-              flex
-              items-center
-              gap-2
-              rounded-xl
-              bg-gradient-to-r
-              from-blue-500
-              to-purple-600
-              px-5
-              py-2.5
-              font-medium
-              text-white
-              transition
-              hover:scale-105
-            "
-          >
-
-            Generate
-
-            <ArrowUp size={17}/>
-
-          </button>
-
-
-        </div>
-
-
+          {loading ? (
+            <>
+              <Loader2 className="animate-spin" size={18} />
+              Building...
+            </>
+          ) : (
+            <>
+              🚀 Build My Project
+              <ArrowUp size={18} />
+            </>
+          )}
+        </button>
       </div>
-
-
     </section>
-
   );
 }

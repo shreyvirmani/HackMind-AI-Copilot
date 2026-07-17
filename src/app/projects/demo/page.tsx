@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import Header from "@/components/dashboardWorkspace/Header";
+import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
+import Overview from "@/components/dashboardWorkspace/Overview";
+import Timeline from "@/components/dashboardWorkspace/Timeline";
+import Research from "@/components/dashboardWorkspace/Research";
+import Judge from "@/components/dashboardWorkspace/Judge";
+import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://127.0.0.1:8000";
+
+export default function DemoProjectPage() {
+  const [project, setProject] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadProject() {
+      try {
+        const response = await fetch(
+          `${API_URL}/projects/1`
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch project");
+        }
+
+        const data = await response.json();
+
+        console.log("PROJECT:", data);
+
+        setProject(data);
+      } catch (err: any) {
+        console.error(err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProject();
+  }, []);
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
+        <h1 className="text-2xl font-semibold text-white">
+          Loading Project...
+        </h1>
+      </main>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
+        <div className="rounded-3xl border border-red-500/30 bg-[#0d1117] p-8">
+          <h2 className="text-2xl font-bold text-red-400">
+            Failed to Load Project
+          </h2>
+
+          <p className="mt-3 text-zinc-400">
+            {error}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-[#07090f] px-6 py-8">
+
+      <div className="mx-auto max-w-7xl space-y-8">
+
+        <Header
+          title={
+            project.project_title ??
+            project.roadmap?.project_title ??
+            "HackMind AI Project"
+          }
+          score={
+            project.overall_score ??
+            project.judge?.overall_score ??
+            0
+          }
+        />
+
+        <WorkspaceNav />
+
+        <div className="grid gap-8 xl:grid-cols-3">
+
+          <section
+            id="overview"
+            className="xl:col-span-2"
+          >
+            <Overview
+              roadmap={project.roadmap ?? {}}
+            />
+          </section>
+
+          <section id="judge">
+            <Judge
+              judge={project.judge ?? {}}
+            />
+          </section>
+
+        </div>
+
+        <section id="timeline">
+          <Timeline
+            timeline={
+              project.roadmap?.development_timeline ??
+              []
+            }
+          />
+        </section>
+
+        <div className="grid gap-8 xl:grid-cols-2">
+
+          <section id="research">
+            <Research
+              research={project.research ?? {}}
+            />
+          </section>
+
+          <section id="pitch">
+            <PitchDeck
+              pitch={project.pitch_deck ?? {}}
+            />
+          </section>
+
+        </div>
+
+      </div>
+
+    </main>
+  );
+}
