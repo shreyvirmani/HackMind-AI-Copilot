@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { buildProject } from "@/services/workflow";
+import { toast } from "sonner";
 
 export default function PromptComposer() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function PromptComposer() {
 
   async function handleBuildProject() {
     if (!idea.trim()) {
-      alert("Please enter your project idea.");
+      toast.error("Please enter a project idea.");
       return;
     }
 
@@ -40,6 +41,8 @@ export default function PromptComposer() {
         idea
       );
 
+      toast.success("Project generated successfully!");
+
       const projectId = result?.project_id;
 
       if (projectId) {
@@ -50,7 +53,7 @@ export default function PromptComposer() {
 
     } catch (error) {
       console.error("Project generation failed:", error);
-      alert("Failed to generate project. Please try again.");
+      toast.error("Failed to generate project.");
     } finally {
       setLoading(false);
     }

@@ -1,20 +1,51 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   Bell,
   Search,
   Sparkles,
   Command,
   ChevronDown,
+  LogOut,
 } from "lucide-react";
 
-import { useState } from "react";
+import { toast } from "sonner";
 
+import { useAuth } from "@/providers/AuthProvider";
+import { signOut } from "@/lib/supabase/auth";
 
 export default function Navbar() {
-
   const [searchOpen, setSearchOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
+  const router = useRouter();
+
+  const { user } = useAuth();
+
+  async function handleLogout() {
+    try {
+      await signOut();
+
+      setProfileOpen(false);
+
+      toast.success("Logged out successfully");
+
+      router.replace("/login");
+    } catch (error) {
+      console.error(error);
+
+      toast.error("Logout failed.");
+    }
+  }
+
+  const username =
+    user?.email?.split("@")[0] ?? "Guest";
+
+  const avatar =
+    user?.email?.charAt(0).toUpperCase() ?? "G";
 
   return (
     <header
@@ -33,7 +64,6 @@ export default function Navbar() {
         backdrop-blur-xl
       "
     >
-
       {/* Search */}
       <div className="flex items-center gap-4">
 
@@ -57,13 +87,11 @@ export default function Navbar() {
             w-[360px]
           "
         >
-
-          <Search size={18}/>
+          <Search size={18} />
 
           <span>
             Search projects, agents...
           </span>
-
 
           <div
             className="
@@ -78,14 +106,12 @@ export default function Navbar() {
               text-xs
             "
           >
-            <Command size={12}/>
+            <Command size={12} />
             K
           </div>
 
         </div>
 
-
-        {/* Mobile search */}
         <button
           onClick={() => setSearchOpen(!searchOpen)}
           className="
@@ -97,12 +123,10 @@ export default function Navbar() {
             text-zinc-400
           "
         >
-          <Search size={20}/>
+          <Search size={20} />
         </button>
 
       </div>
-
-
 
       {/* Right */}
       <div
@@ -112,8 +136,8 @@ export default function Navbar() {
           gap-4
         "
       >
-
         {/* AI Status */}
+
         <div
           className="
             hidden
@@ -128,7 +152,6 @@ export default function Navbar() {
             py-2
           "
         >
-
           <Sparkles
             size={16}
             className="text-cyan-400"
@@ -145,9 +168,8 @@ export default function Navbar() {
 
         </div>
 
+        {/* Notifications */}
 
-
-        {/* Notification */}
         <button
           className="
             relative
@@ -162,9 +184,7 @@ export default function Navbar() {
             hover:text-white
           "
         >
-
-          <Bell size={19}/>
-
+          <Bell size={19} />
 
           <span
             className="
@@ -180,69 +200,124 @@ export default function Navbar() {
 
         </button>
 
-
-
-
         {/* Profile */}
-        <button
-          className="
-            flex
-            items-center
-            gap-3
-            rounded-xl
-            border
-            border-white/10
-            bg-white/[0.03]
-            px-3
-            py-2
-            transition
-            hover:bg-white/10
-          "
-        >
 
-          <div
+        <div className="relative">
+
+          <button
+            onClick={() => setProfileOpen(!profileOpen)}
             className="
               flex
-              h-9
-              w-9
               items-center
-              justify-center
+              gap-3
               rounded-xl
-              bg-gradient-to-br
-              from-blue-500
-              via-purple-500
-              to-cyan-400
-              font-bold
-              text-white
+              border
+              border-white/10
+              bg-white/[0.03]
+              px-3
+              py-2
+              transition
+              hover:bg-white/10
             "
           >
-            S
-          </div>
 
+            <div
+              className="
+                flex
+                h-9
+                w-9
+                items-center
+                justify-center
+                rounded-xl
+                bg-gradient-to-br
+                from-blue-500
+                via-purple-500
+                to-cyan-400
+                font-bold
+                text-white
+              "
+            >
+              {avatar}
+            </div>
 
-          <div className="hidden text-left sm:block">
+            <div className="hidden text-left sm:block">
 
-            <p className="text-sm font-medium text-white">
-              Shrey
-            </p>
+              <p className="text-sm font-medium text-white">
+                {username}
+              </p>
 
-            <p className="text-xs text-zinc-500">
-              Builder
-            </p>
+              <p className="text-xs text-zinc-500">
+                {user?.email}
+              </p>
 
-          </div>
+            </div>
 
+            <ChevronDown
+              size={16}
+              className={`text-zinc-500 transition-transform ${
+                profileOpen ? "rotate-180" : ""
+              }`}
+            />
 
-          <ChevronDown
-            size={16}
-            className="text-zinc-500"
-          />
+          </button>
 
-        </button>
+          {profileOpen && (
 
+            <div
+              className="
+                absolute
+                right-0
+                mt-3
+                w-64
+                overflow-hidden
+                rounded-2xl
+                border
+                border-white/10
+                bg-[#0d1117]
+                shadow-2xl
+              "
+            >
+
+              <div className="border-b border-white/10 p-4">
+
+                <p className="font-semibold text-white">
+                  {username}
+                </p>
+
+                <p className="mt-1 text-xs text-zinc-500">
+                  {user?.email}
+                </p>
+
+              </div>
+
+              <button
+                onClick={handleLogout}
+                className="
+                  flex
+                  w-full
+                  items-center
+                  gap-3
+                  px-4
+                  py-4
+                  text-left
+                  text-red-400
+                  transition
+                  hover:bg-red-500/10
+                "
+              >
+                <LogOut size={18} />
+
+                Logout
+
+              </button>
+
+            </div>
+
+          )}
+
+        </div>
 
       </div>
-
 
     </header>
   );
