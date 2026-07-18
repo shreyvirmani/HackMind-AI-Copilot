@@ -1,12 +1,13 @@
 import API_URL from "@/lib/api";
 
 export interface WorkflowResponse {
-  status: string;
-  roadmap: any;
+  project_id: string;
+  project_title: string;
+  description: string;
+  planner: any;
   research: any;
   judge: any;
-  pitch_deck: any;
-  errors?: Record<string, string>;
+  pitch: any;
 }
 
 export async function buildProject(

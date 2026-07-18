@@ -1,38 +1,49 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
 import Header from "@/components/dashboardWorkspace/Header";
 import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
 import Overview from "@/components/dashboardWorkspace/Overview";
+import Judge from "@/components/dashboardWorkspace/Judge";
 import Timeline from "@/components/dashboardWorkspace/Timeline";
 import Research from "@/components/dashboardWorkspace/Research";
-import Judge from "@/components/dashboardWorkspace/Judge";
 import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://127.0.0.1:8000";
 
-export default function DemoProjectPage() {
+export default function ProjectPage() {
+  const params = useParams();
+
+  const projectId = Array.isArray(params.id)
+    ? params.id[0]
+    : params.id;
+
   const [project, setProject] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!projectId) return;
+
     async function loadProject() {
       try {
+        setLoading(true);
+
         const response = await fetch(
-          `${API_URL}/projects/1`
+          `${API_URL}/projects/${projectId}`
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch project");
+          throw new Error("Failed to load project");
         }
 
         const data = await response.json();
 
-        console.log("PROJECT:", data);
+        console.log("Loaded Project:", data);
 
         setProject(data);
       } catch (err: any) {
@@ -44,7 +55,7 @@ export default function DemoProjectPage() {
     }
 
     loadProject();
-  }, []);
+  }, [projectId]);
 
   if (loading) {
     return (
@@ -60,12 +71,12 @@ export default function DemoProjectPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
         <div className="rounded-3xl border border-red-500/30 bg-[#0d1117] p-8">
-          <h2 className="text-2xl font-bold text-red-400">
+          <h2 className="text-3xl font-bold text-red-400">
             Failed to Load Project
           </h2>
 
           <p className="mt-3 text-zinc-400">
-            {error}
+            {error || "Project not found"}
           </p>
         </div>
       </main>

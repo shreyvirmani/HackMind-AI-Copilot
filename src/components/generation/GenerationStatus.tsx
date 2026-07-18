@@ -79,7 +79,11 @@ export default function GenerationStatus() {
 
         setTimeout(() => {
 
-          router.push("/projects/demo");
+          if (workflow?.project_id) {
+            router.push(`/projects/${workflow.project_id}`);
+          } else {
+            router.push("/dashboard");
+          }
 
         },1500);
 

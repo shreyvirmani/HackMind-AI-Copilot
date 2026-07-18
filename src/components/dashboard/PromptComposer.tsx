@@ -40,9 +40,16 @@ export default function PromptComposer() {
         idea
       );
 
-      router.push("/generation");
+      const projectId = result?.project_id;
+
+      if (projectId) {
+        router.push(`/projects/${projectId}`);
+      } else {
+        router.push("/generation");
+      }
+
     } catch (error) {
-      console.error(error);
+      console.error("Project generation failed:", error);
       alert("Failed to generate project. Please try again.");
     } finally {
       setLoading(false);
@@ -52,27 +59,27 @@ export default function PromptComposer() {
   return (
     <section
       className="
-      rounded-3xl
-      border
-      border-white/10
-      bg-white/[0.03]
-      backdrop-blur-xl
-      p-8
-    "
+        rounded-3xl
+        border
+        border-white/10
+        bg-white/[0.03]
+        backdrop-blur-xl
+        p-8
+      "
     >
-      <div className="flex items-center gap-3 mb-6">
+      <div className="mb-6 flex items-center gap-3">
         <div
           className="
-          h-12
-          w-12
-          rounded-2xl
-          bg-gradient-to-br
-          from-cyan-400
-          to-blue-600
-          flex
-          items-center
-          justify-center
-        "
+            flex
+            h-12
+            w-12
+            items-center
+            justify-center
+            rounded-2xl
+            bg-gradient-to-br
+            from-cyan-400
+            to-blue-600
+          "
         >
           <Sparkles className="text-white" size={22} />
         </div>
@@ -82,7 +89,7 @@ export default function PromptComposer() {
             Build Your Next Project
           </h2>
 
-          <p className="text-zinc-500 text-sm">
+          <p className="text-sm text-zinc-500">
             Describe your startup, hackathon or AI idea.
           </p>
         </div>
@@ -94,40 +101,40 @@ export default function PromptComposer() {
         rows={6}
         placeholder="Example: Build an AI platform that helps students find hackathon teammates..."
         className="
-        w-full
-        rounded-2xl
-        border
-        border-white/10
-        bg-black/30
-        p-5
-        text-white
-        placeholder:text-zinc-600
-        outline-none
-        resize-none
-      "
+          w-full
+          resize-none
+          rounded-2xl
+          border
+          border-white/10
+          bg-black/30
+          p-5
+          text-white
+          placeholder:text-zinc-600
+          outline-none
+        "
       />
 
-      <div className="flex justify-end mt-6">
+      <div className="mt-6 flex justify-end">
         <button
           onClick={handleBuildProject}
           disabled={loading}
           className="
-          flex
-          items-center
-          gap-2
-          rounded-xl
-          bg-gradient-to-r
-          from-cyan-500
-          to-blue-600
-          px-6
-          py-3
-          font-semibold
-          text-white
-          transition-all
-          hover:scale-105
-          disabled:opacity-60
-          disabled:cursor-not-allowed
-        "
+            flex
+            items-center
+            gap-2
+            rounded-xl
+            bg-gradient-to-r
+            from-cyan-500
+            to-blue-600
+            px-6
+            py-3
+            font-semibold
+            text-white
+            transition-all
+            hover:scale-105
+            disabled:cursor-not-allowed
+            disabled:opacity-60
+          "
         >
           {loading ? (
             <>
