@@ -1,29 +1,57 @@
-import API_URL from "@/lib/api";
+import { authFetch } from "@/lib/authFetch";
 
-export async function getProjects() {
-  const response = await fetch(`${API_URL}/projects`);
+export interface Project {
+  id: number;
+  user_id?: string;
+
+  project_title: string;
+  idea: string;
+
+  roadmap: any;
+  research: any;
+  judge: any;
+  pitch_deck: any;
+
+  overall_score: number;
+  status: string;
+  created_at: string;
+}
+
+export async function getProjects(): Promise<Project[]> {
+  const response = await authFetch("/projects");
 
   if (!response.ok) {
-    throw new Error("Failed to fetch projects");
+    throw new Error("Failed to load projects");
   }
 
   return response.json();
 }
 
-export async function getProject(id: number) {
-  const response = await fetch(`${API_URL}/projects/${id}`);
+export async function getProject(
+  projectId: number
+): Promise<Project> {
+
+  const response = await authFetch(
+    `/projects/${projectId}`
+  );
 
   if (!response.ok) {
-    throw new Error("Failed to fetch project");
+    throw new Error("Failed to load project");
   }
 
   return response.json();
 }
 
-export async function deleteProject(id: number) {
-  const response = await fetch(`${API_URL}/projects/${id}`, {
-    method: "DELETE",
-  });
+export async function deleteProject(
+  projectId: number
+) {
+
+  const response = await authFetch(
+    `/projects/${projectId}`,
+    {
+      method: "DELETE",
+    }
+  );
 
   if (!response.ok) {
     throw new Error("Failed to delete project");

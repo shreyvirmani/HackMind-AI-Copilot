@@ -1,7 +1,7 @@
-import API_URL from "@/lib/api";
+import { authFetch } from "@/lib/authFetch";
 
 export interface WorkflowResponse {
-  project_id: string;
+  project_id: number;
   project_title: string;
   description: string;
   planner: any;
@@ -11,18 +11,20 @@ export interface WorkflowResponse {
 }
 
 export async function buildProject(
-  idea: string
+  idea: string,
+  userId: string
 ): Promise<WorkflowResponse> {
 
-  const response = await fetch(`${API_URL}/workflow`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      idea,
-    }),
-  });
+  const response = await authFetch(
+    "/workflow",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        idea,
+        user_id: userId,
+      }),
+    }
+  );
 
   if (!response.ok) {
     throw new Error("Failed to build project");

@@ -11,9 +11,11 @@ import {
 
 import { buildProject } from "@/services/workflow";
 import { toast } from "sonner";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function PromptComposer() {
   const router = useRouter();
+  const { user } = useAuth();
 
   const [idea, setIdea] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,15 @@ export default function PromptComposer() {
     try {
       setLoading(true);
 
-      const result = await buildProject(idea);
+      if (!user) {
+        toast.error("Please login first.");
+        return;
+      }
+
+      const result = await buildProject(
+        idea,
+        user.id
+      );
 
       console.log("Workflow Result:", result);
 
