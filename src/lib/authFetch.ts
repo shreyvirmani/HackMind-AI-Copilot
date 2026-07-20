@@ -1,5 +1,4 @@
 import { supabase } from "@/lib/supabase/client";
-
 import API_URL from "@/lib/api";
 
 export async function authFetch(
@@ -16,7 +15,6 @@ export async function authFetch(
     `${API_URL}${endpoint}`,
     {
       ...options,
-
       headers: {
         "Content-Type": "application/json",
 

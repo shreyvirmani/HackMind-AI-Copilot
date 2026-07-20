@@ -1,50 +1,69 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+
 import {
   ArrowRight,
   CheckCircle2,
-  BarChart3,
-  Sparkles,
-  MessageSquare,
 } from "lucide-react";
 
 export default function DashboardPreview() {
   return (
     <section
       id="dashboard"
-      className="bg-[#0b0f17] py-32"
+      className="relative overflow-hidden bg-[#0b0f17] py-28"
     >
+
+      {/* Background Glow */}
+
+      <div className="absolute inset-0 -z-10">
+
+        <div className="absolute left-1/2 top-0 h-[450px] w-[450px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[160px]" />
+
+        <div className="absolute right-0 bottom-0 h-[300px] w-[300px] rounded-full bg-blue-600/10 blur-[140px]" />
+
+      </div>
+
       <div className="mx-auto max-w-7xl px-6">
 
-        <div className="grid items-center gap-20 lg:grid-cols-2">
+        <div className="grid items-center gap-16 lg:grid-cols-2">
 
-          {/* Left */}
+          {/* LEFT */}
 
           <div>
 
             <p className="font-semibold uppercase tracking-[0.3em] text-cyan-400">
+
               Dashboard
+
             </p>
 
-            <h2 className="mt-5 text-5xl font-black text-white">
-              One Workspace.
+            <h2 className="mt-5 text-5xl font-extrabold leading-tight text-white">
+
+              Everything You Need.
               <br />
-              Complete Project.
+              One Beautiful Workspace.
+
             </h2>
 
             <p className="mt-8 text-lg leading-8 text-zinc-400">
-              Manage every generated project from one beautiful workspace.
-              Review AI scores, continue conversations, improve ideas and
-              export investor-ready documents.
+
+              Manage projects, review AI outputs, chat with your AI Copilot,
+              export documents and iterate on ideas—all from one modern
+              dashboard designed for builders.
+
             </p>
 
             <div className="mt-10 space-y-5">
 
               {[
                 "AI-generated roadmap",
-                "Research reports",
+                "Market research reports",
                 "Judge evaluation",
                 "Pitch deck generation",
+                "Interactive AI Chat",
                 "Project analytics",
-                "AI chat assistant",
               ].map((item) => (
 
                 <div
@@ -53,12 +72,14 @@ export default function DashboardPreview() {
                 >
 
                   <CheckCircle2
-                    className="text-green-400"
                     size={20}
+                    className="text-green-400"
                   />
 
                   <span className="text-zinc-300">
+
                     {item}
+
                   </span>
 
                 </div>
@@ -67,10 +88,11 @@ export default function DashboardPreview() {
 
             </div>
 
-            <button
+            <Link
+              href="/dashboard"
               className="
                 mt-10
-                flex
+                inline-flex
                 items-center
                 gap-2
                 rounded-2xl
@@ -80,7 +102,9 @@ export default function DashboardPreview() {
                 px-7
                 py-4
                 font-semibold
+                text-white
                 transition
+                duration-300
                 hover:scale-105
               "
             >
@@ -89,98 +113,60 @@ export default function DashboardPreview() {
 
               <ArrowRight size={18} />
 
-            </button>
+            </Link>
 
           </div>
 
-          {/* Right */}
+          {/* RIGHT */}
 
-          <div className="rounded-[34px] border border-white/10 bg-[#111827] p-7 shadow-2xl shadow-cyan-500/10">
+          <Link
+            href="/dashboard"
+            className="group relative block"
+          >
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="absolute -inset-4 rounded-[40px] bg-cyan-500/20 blur-3xl transition group-hover:bg-cyan-500/30" />
 
-              <Card
-                icon={<BarChart3 size={24} />}
-                title="Analytics"
-                value="94%"
+            <div className="relative overflow-hidden rounded-[34px] border border-white/10 bg-[#111827] shadow-2xl shadow-cyan-500/20">
+
+              <Image
+                src="/images/dashboard-preview.png"
+                alt="HackMind Dashboard"
+                width={1400}
+                height={900}
+                priority
+                className="w-full transition duration-500 group-hover:scale-[1.02]"
               />
 
-              <Card
-                icon={<Sparkles size={24} />}
-                title="AI Score"
-                value="Excellent"
-              />
+                            <div className="absolute left-6 top-6 rounded-full bg-cyan-500/90 px-4 py-2 text-sm font-semibold text-white backdrop-blur">
 
-              <Card
-                icon={<MessageSquare size={24} />}
-                title="AI Chat"
-                value="Active"
-              />
+                ● Live Dashboard
 
-              <Card
-                icon={<CheckCircle2 size={24} />}
-                title="Status"
-                value="Completed"
-              />
+              </div>
 
-            </div>
+              <div className="absolute right-6 bottom-6 rounded-2xl border border-white/10 bg-black/70 px-5 py-4 backdrop-blur">
 
-            <div className="mt-7 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-6">
+                <p className="text-xs uppercase tracking-widest text-cyan-300">
 
-              <p className="font-semibold text-cyan-300">
-                Recent AI Activity
-              </p>
+                  Multi-Agent AI
 
-              <div className="mt-5 space-y-4 text-sm text-zinc-400">
+                </p>
 
-                <div>✔ Roadmap generated successfully</div>
+                <p className="mt-1 font-semibold text-white">
 
-                <div>✔ Research completed</div>
+                  Planner • Research • Judge • Pitch
 
-                <div>✔ Judge score: 94%</div>
-
-                <div>✔ Pitch deck prepared</div>
-
-                <div>✔ AI Chat ready</div>
+                </p>
 
               </div>
 
             </div>
 
-          </div>
+          </Link>
 
         </div>
 
       </div>
 
     </section>
-  );
-}
-
-function Card({
-  icon,
-  title,
-  value,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-
-      <div className="text-cyan-400">
-        {icon}
-      </div>
-
-      <p className="mt-4 text-sm text-zinc-500">
-        {title}
-      </p>
-
-      <h3 className="mt-2 text-2xl font-bold text-white">
-        {value}
-      </h3>
-
-    </div>
   );
 }

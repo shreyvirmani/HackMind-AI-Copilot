@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { authFetch } from "@/lib/authFetch";
+
 
 import Header from "@/components/dashboardWorkspace/Header";
 import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
@@ -10,6 +12,7 @@ import Judge from "@/components/dashboardWorkspace/Judge";
 import Timeline from "@/components/dashboardWorkspace/Timeline";
 import Research from "@/components/dashboardWorkspace/Research";
 import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
+import FloatingChat from "@/components/ai-chat/FloatingChat";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -33,8 +36,8 @@ export default function ProjectPage() {
       try {
         setLoading(true);
 
-        const response = await fetch(
-          `${API_URL}/projects/${projectId}`
+        const response = await authFetch(
+          `/projects/${projectId}`
         );
 
         if (!response.ok) {
@@ -148,6 +151,8 @@ export default function ProjectPage() {
         </div>
 
       </div>
+
+      <FloatingChat />
 
     </main>
   );
