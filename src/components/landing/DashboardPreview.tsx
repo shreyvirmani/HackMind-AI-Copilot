@@ -90,23 +90,7 @@ export default function DashboardPreview() {
 
             <Link
               href="/dashboard"
-              className="
-                mt-10
-                inline-flex
-                items-center
-                gap-2
-                rounded-2xl
-                bg-gradient-to-r
-                from-cyan-500
-                to-blue-600
-                px-7
-                py-4
-                font-semibold
-                text-white
-                transition
-                duration-300
-                hover:scale-105
-              "
+              className="mt-10 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-7 py-4 font-semibold text-white transition duration-300 hover:scale-105"
             >
 
               Explore Dashboard
