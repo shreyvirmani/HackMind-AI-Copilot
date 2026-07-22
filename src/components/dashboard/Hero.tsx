@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Sparkles,
   ArrowRight,
@@ -5,8 +7,37 @@ import {
   Zap,
 } from "lucide-react";
 
+import { useRouter } from "next/navigation";
+
 
 export default function Hero() {
+
+  const router = useRouter();
+
+
+
+  function scrollToBuilder() {
+
+    const builder =
+      document.getElementById(
+        "prompt-composer"
+      );
+
+
+    if (builder) {
+
+      builder.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+    }
+
+  }
+
+
+
+
 
   return (
 
@@ -23,7 +54,7 @@ export default function Hero() {
       "
     >
 
-      {/* Glow */}
+
       <div
         className="
           absolute
@@ -38,6 +69,8 @@ export default function Hero() {
       />
 
 
+
+
       <div
         className="
           relative
@@ -45,7 +78,8 @@ export default function Hero() {
         "
       >
 
-        {/* Badge */}
+
+
         <div
           className="
             mb-6
@@ -72,6 +106,7 @@ export default function Hero() {
 
 
 
+
         <h1
           className="
             text-4xl
@@ -83,7 +118,7 @@ export default function Hero() {
           "
         >
 
-          Build smarter.
+          Turn ideas into
           <br />
 
           <span
@@ -96,10 +131,14 @@ export default function Hero() {
               text-transparent
             "
           >
-            Hack faster with AI.
+
+            winning projects with AI.
+
           </span>
 
+
         </h1>
+
 
 
 
@@ -114,17 +153,20 @@ export default function Hero() {
           "
         >
 
-          Your intelligent hackathon companion that
-          generates ideas, researches solutions,
-          designs architecture, and helps you ship
-          winning projects.
+          Your AI hackathon teammate that helps you
+          brainstorm ideas, research solutions,
+          design architecture, evaluate concepts,
+          and create submission-ready projects faster.
 
         </p>
 
 
 
 
+
+
         {/* Actions */}
+
         <div
           className="
             mt-8
@@ -134,7 +176,10 @@ export default function Hero() {
           "
         >
 
+
+
           <button
+            onClick={scrollToBuilder}
             className="
               group
               flex
@@ -157,6 +202,7 @@ export default function Hero() {
 
             Start Building
 
+
             <ArrowRight
               size={18}
               className="
@@ -165,12 +211,17 @@ export default function Hero() {
               "
             />
 
+
           </button>
 
 
 
 
+
+
+
           <button
+            onClick={() => router.push("/copilot")}
             className="
               flex
               items-center
@@ -195,12 +246,17 @@ export default function Hero() {
           </button>
 
 
+
         </div>
 
 
 
 
+
+
+
         {/* Stats */}
+
         <div
           className="
             mt-10
@@ -211,28 +267,32 @@ export default function Hero() {
           "
         >
 
+
           {[
+
             {
               icon: BrainCircuit,
-              title:"5 AI Agents",
-              desc:"Specialized workflows",
+              title:"4 AI Agents",
+              desc:"Plan, research, judge & pitch",
             },
 
             {
               icon: Zap,
-              title:"Instant Ideas",
-              desc:"Generate concepts",
+              title:"Idea to Execution",
+              desc:"From concept to roadmap",
             },
 
             {
               icon: Sparkles,
-              title:"AI Powered",
-              desc:"Gemini Intelligence",
+              title:"Gemini Powered",
+              desc:"Advanced AI workflows",
             },
 
           ].map((item)=>{
 
+
             const Icon=item.icon;
+
 
             return (
 
@@ -260,7 +320,9 @@ export default function Hero() {
                     text-white
                   "
                 >
+
                   {item.title}
+
                 </h3>
 
 
@@ -270,7 +332,9 @@ export default function Hero() {
                     text-zinc-500
                   "
                 >
+
                   {item.desc}
+
                 </p>
 
 
@@ -278,9 +342,12 @@ export default function Hero() {
 
             );
 
+
           })}
 
+
         </div>
+
 
 
       </div>
@@ -289,4 +356,5 @@ export default function Hero() {
     </section>
 
   );
+
 }

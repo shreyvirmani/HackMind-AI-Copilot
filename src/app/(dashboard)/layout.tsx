@@ -9,6 +9,7 @@ export default function DashboardLayout({
 }) {
 
   return (
+
     <div
       className="
         min-h-screen
@@ -17,7 +18,10 @@ export default function DashboardLayout({
       "
     >
 
-      {/* Background Glow */}
+
+
+      {/* Background Effects */}
+
       <div
         className="
           pointer-events-none
@@ -28,53 +32,104 @@ export default function DashboardLayout({
         "
       >
 
+
+        {/* Blue Glow */}
+
         <div
           className="
             absolute
-            left-[20%]
-            top-[-10%]
+            left-[15%]
+            top-[-15%]
+            h-[600px]
+            w-[600px]
+            rounded-full
+            bg-blue-600/15
+            blur-[140px]
+          "
+        />
+
+
+
+        {/* Purple Glow */}
+
+        <div
+          className="
+            absolute
+            right-[5%]
+            top-[25%]
             h-[500px]
             w-[500px]
             rounded-full
-            bg-blue-600/20
-            blur-[120px]
+            bg-purple-600/15
+            blur-[140px]
           "
         />
 
+
+
+        {/* Cyan Glow */}
 
         <div
           className="
             absolute
-            right-[10%]
-            top-[30%]
-            h-[400px]
-            w-[400px]
+            bottom-[-10%]
+            left-[40%]
+            h-[350px]
+            w-[350px]
             rounded-full
-            bg-purple-600/20
+            bg-cyan-500/10
             blur-[120px]
           "
         />
+
 
       </div>
 
 
 
+
+
+
+      {/* Sidebar */}
+
       <Sidebar />
 
 
+
+
+
+
+
+      {/* Main Application Area */}
+
       <main
         className="
+          min-h-screen
           lg:pl-72
         "
       >
 
+
+
+        {/* Top Navbar */}
+
         <Navbar />
 
 
+
+
+
+
+        {/* Page Content */}
+
         <section
           className="
-            px-6
+            mx-auto
+            w-full
+            max-w-[1600px]
+            px-5
             py-8
+            sm:px-8
             lg:px-10
           "
         >
@@ -84,9 +139,13 @@ export default function DashboardLayout({
         </section>
 
 
+
       </main>
 
 
+
     </div>
+
   );
+
 }

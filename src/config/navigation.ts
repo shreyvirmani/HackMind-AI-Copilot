@@ -12,6 +12,12 @@ export const navigation = [
   },
 
   {
+    title: "Resources",
+    href: "/resources",
+    icon: "BookOpen",
+  },
+
+  {
     title: "Projects",
     href: "/projects",
     icon: "FolderKanban",
@@ -24,21 +30,9 @@ export const navigation = [
   },
 
   {
-    title: "Documentation",
-    href: "/docs",
-    icon: "FileText",
-  },
-
-  {
     title: "Team Workspace",
     href: "/team",
     icon: "Users",
-  },
-
-  {
-    title: "Launch",
-    href: "/launch",
-    icon: "Rocket",
   },
 
   {

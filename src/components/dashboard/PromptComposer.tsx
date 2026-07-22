@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -13,12 +13,25 @@ import { buildProject } from "@/services/workflow";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/AuthProvider";
 
-export default function PromptComposer() {
+interface PromptComposerProps {
+  templatePrompt: string;
+}
+
+export default function PromptComposer({
+  templatePrompt,
+}: PromptComposerProps) {
   const router = useRouter();
   const { user } = useAuth();
 
   const [idea, setIdea] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Auto-fill when a template is selected
+  useEffect(() => {
+    if (templatePrompt) {
+      setIdea(templatePrompt);
+    }
+  }, [templatePrompt]);
 
   async function handleBuildProject() {
     if (!idea.trim()) {
@@ -51,19 +64,25 @@ export default function PromptComposer() {
         idea
       );
 
-      toast.success("Project generated successfully!");
+      sessionStorage.setItem(
+        "hackmind-project-id",
+        String(result.project_id)
+      );
 
-      const projectId = result?.project_id;
+      toast.success(
+        "Project generated successfully!"
+      );
 
-      if (projectId) {
-        router.push(`/projects/${projectId}`);
-      } else {
-        router.push("/generation");
-      }
-
+      router.push("/generation");
     } catch (error) {
-      console.error("Project generation failed:", error);
-      toast.error("Failed to generate project.");
+      console.error(
+        "Project generation failed:",
+        error
+      );
+
+      toast.error(
+        "Failed to generate project."
+      );
     } finally {
       setLoading(false);
     }
@@ -71,6 +90,7 @@ export default function PromptComposer() {
 
   return (
     <section
+      id="prompt-composer"
       className="
         rounded-3xl
         border
@@ -81,6 +101,7 @@ export default function PromptComposer() {
       "
     >
       <div className="mb-6 flex items-center gap-3">
+
         <div
           className="
             flex
@@ -94,23 +115,32 @@ export default function PromptComposer() {
             to-blue-600
           "
         >
-          <Sparkles className="text-white" size={22} />
+          <Sparkles
+            className="text-white"
+            size={22}
+          />
         </div>
 
         <div>
+
           <h2 className="text-xl font-semibold text-white">
             Build Your Next Project
           </h2>
 
           <p className="text-sm text-zinc-500">
-            Describe your startup, hackathon or AI idea.
+            Describe your startup,
+            hackathon or AI idea.
           </p>
+
         </div>
+
       </div>
 
       <textarea
         value={idea}
-        onChange={(e) => setIdea(e.target.value)}
+        onChange={(e) =>
+          setIdea(e.target.value)
+        }
         rows={6}
         placeholder="Example: Build an AI platform that helps students find hackathon teammates..."
         className="
@@ -124,10 +154,15 @@ export default function PromptComposer() {
           text-white
           placeholder:text-zinc-600
           outline-none
+          transition
+          focus:border-cyan-500/40
+          focus:ring-2
+          focus:ring-cyan-500/20
         "
       />
 
       <div className="mt-6 flex justify-end">
+
         <button
           onClick={handleBuildProject}
           disabled={loading}
@@ -151,7 +186,10 @@ export default function PromptComposer() {
         >
           {loading ? (
             <>
-              <Loader2 className="animate-spin" size={18} />
+              <Loader2
+                className="animate-spin"
+                size={18}
+              />
               Building...
             </>
           ) : (
@@ -161,6 +199,7 @@ export default function PromptComposer() {
             </>
           )}
         </button>
+
       </div>
     </section>
   );

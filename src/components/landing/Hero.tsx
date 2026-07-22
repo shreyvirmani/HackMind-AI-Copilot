@@ -120,7 +120,7 @@ export default function Hero() {
 
           {/* Planner */}
 
-          <div className="absolute -left-8 top-10 hidden rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl lg:block">
+          <div className="absolute right-6 -top-16 hidden rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl lg:block">
 
             <div className="flex items-center gap-3">
 
@@ -148,7 +148,7 @@ export default function Hero() {
 
           {/* Pitch */}
 
-          <div className="absolute -right-8 bottom-8 hidden rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl lg:block">
+          <div className="absolute right-6 -bottom-8 hidden rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl lg:block">
 
             <div className="flex items-center gap-3">
 

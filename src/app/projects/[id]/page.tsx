@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { authFetch } from "@/lib/authFetch";
 
+import { authFetch } from "@/lib/authFetch";
 
 import Header from "@/components/dashboardWorkspace/Header";
 import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
@@ -14,10 +14,6 @@ import Research from "@/components/dashboardWorkspace/Research";
 import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
 import FloatingChat from "@/components/ai-chat/FloatingChat";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://127.0.0.1:8000";
-
 export default function ProjectPage() {
   const params = useParams();
 
@@ -26,37 +22,52 @@ export default function ProjectPage() {
     : params.id;
 
   const [project, setProject] = useState<any>(null);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  async function loadProject() {
     if (!projectId) return;
 
-    async function loadProject() {
-      try {
-        setLoading(true);
+    try {
+      setLoading(true);
 
-        const response = await authFetch(
-          `/projects/${projectId}`
+      const response = await authFetch(
+        `/projects/${projectId}`
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Failed to load project"
         );
-
-        if (!response.ok) {
-          throw new Error("Failed to load project");
-        }
-
-        const data = await response.json();
-
-        console.log("Loaded Project:", data);
-
-        setProject(data);
-      } catch (err: any) {
-        console.error(err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
       }
-    }
 
+      const data = await response.json();
+
+      console.log(
+        "Updated Project:",
+        data
+      );
+
+      setProject(data);
+
+    } catch (err: any) {
+
+      console.error(err);
+
+      setError(
+        err.message
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+  }
+
+  useEffect(() => {
     loadProject();
   }, [projectId]);
 
@@ -74,6 +85,7 @@ export default function ProjectPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
         <div className="rounded-3xl border border-red-500/30 bg-[#0d1117] p-8">
+
           <h2 className="text-3xl font-bold text-red-400">
             Failed to Load Project
           </h2>
@@ -81,6 +93,7 @@ export default function ProjectPage() {
           <p className="mt-3 text-zinc-400">
             {error || "Project not found"}
           </p>
+
         </div>
       </main>
     );
@@ -106,53 +119,73 @@ export default function ProjectPage() {
 
         <WorkspaceNav />
 
-        <div className="grid gap-8 xl:grid-cols-3">
+        {/* Overview */}
 
-          <section
-            id="overview"
-            className="xl:col-span-2"
-          >
-            <Overview
-              roadmap={project.roadmap ?? {}}
-            />
-          </section>
+        <section id="overview">
 
-          <section id="judge">
-            <Judge
-              judge={project.judge ?? {}}
-            />
-          </section>
+          <Overview
+            roadmap={
+              project.roadmap ?? {}
+            }
+          />
 
-        </div>
+        </section>
+
+        {/* Research */}
+
+        <section id="research">
+
+          <Research
+            research={
+              project.research ?? {}
+            }
+          />
+
+        </section>
+
+        {/* Timeline */}
 
         <section id="timeline">
+
           <Timeline
             timeline={
               project.roadmap?.development_timeline ??
               []
             }
           />
+
         </section>
 
-        <div className="grid gap-8 xl:grid-cols-2">
+        {/* Judge */}
 
-          <section id="research">
-            <Research
-              research={project.research ?? {}}
-            />
-          </section>
+        <section id="judge">
 
-          <section id="pitch">
-            <PitchDeck
-              pitch={project.pitch_deck ?? {}}
-            />
-          </section>
+          <Judge
+            judge={
+              project.judge ?? {}
+            }
+          />
 
-        </div>
+        </section>
+
+        {/* Pitch Deck */}
+
+        <section id="pitch">
+
+          <PitchDeck
+            pitch={
+              project.pitch_deck ?? {}
+            }
+          />
+
+        </section>
 
       </div>
 
-      <FloatingChat />
+      <FloatingChat
+        projectId={Number(projectId)}
+        onProjectUpdate={loadProject}
+      />
 
     </main>
   );
