@@ -1,86 +1,96 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import AgentCard from "./AgentCard";
-
-type Status = "waiting" | "running" | "completed";
+import { useWorkflowSocket } from "@/hooks/useWorkflowSocket";
 
 export default function GenerationStatus() {
+
   const router = useRouter();
 
-  const [planner, setPlanner] =
-    useState<Status>("running");
-
-  const [research, setResearch] =
-    useState<Status>("waiting");
-
-  const [judge, setJudge] =
-    useState<Status>("waiting");
-
-  const [pitch, setPitch] =
-    useState<Status>("waiting");
+  const {
+    planner,
+    research,
+    judge,
+    pitch,
+    finished,
+    failed,
+    projectId,
+    error,
+  } = useWorkflowSocket();
 
   useEffect(() => {
-    const timers = [
-      setTimeout(() => {
-        setPlanner("completed");
-        setResearch("running");
-      }, 2500),
 
-      setTimeout(() => {
-        setResearch("completed");
-        setJudge("running");
-      }, 5000),
+    if (finished && projectId) {
 
-      setTimeout(() => {
-        setJudge("completed");
-        setPitch("running");
-      }, 7500),
+      sessionStorage.setItem(
+        "hackmind-project-id",
+        projectId
+      );
 
-      setTimeout(() => {
-        setPitch("completed");
+      router.replace(
+        `/projects/${projectId}`
+      );
 
-        setTimeout(() => {
-          const projectId =
-            sessionStorage.getItem(
-              "hackmind-project-id"
-            );
+    }
 
-          if (projectId) {
-            router.replace(
-              `/projects/${projectId}`
-            );
-          } else {
-            router.replace("/dashboard");
-          }
-        }, 1500);
-      }, 10000),
-    ];
+  }, [
+    finished,
+    projectId,
+    router,
+  ]);
 
-    return () =>
-      timers.forEach(clearTimeout);
-  }, [router]);
+  if (failed) {
 
-  return (
-    <section
-      className="
+    return (
+      <section
+        className="
         mx-auto
-        max-w-5xl
+        max-w-4xl
         rounded-3xl
         border
-        border-white/10
+        border-red-500/20
         bg-[#0d1117]
         p-10
+        "
+      >
+
+        <h1 className="text-3xl font-bold text-red-400">
+          Workflow Failed
+        </h1>
+
+        <p className="mt-4 text-zinc-400">
+          {error}
+        </p>
+
+      </section>
+    );
+
+  }
+
+  return (
+
+    <section
+      className="
+      mx-auto
+      max-w-5xl
+      rounded-3xl
+      border
+      border-white/10
+      bg-[#0d1117]
+      p-10
       "
     >
+
       <div className="mb-10 text-center">
+
         <h1
           className="
-            text-4xl
-            font-bold
-            text-white
+          text-4xl
+          font-bold
+          text-white
           "
         >
           🚀 Building Your Startup
@@ -88,31 +98,23 @@ export default function GenerationStatus() {
 
         <p
           className="
-            mt-3
-            text-zinc-400
+          mt-3
+          text-zinc-400
           "
         >
-          Our AI agents are collaborating to generate your complete project workspace.
+          HackMind AI agents are collaborating in real time.
         </p>
 
-        <p
-          className="
-            mt-3
-            text-sm
-            text-cyan-400
-          "
-        >
-          AI workflow completed. Preparing your workspace...
-        </p>
       </div>
 
       <div
         className="
-          grid
-          gap-6
-          md:grid-cols-2
+        grid
+        gap-6
+        md:grid-cols-2
         "
       >
+
         <AgentCard
           title="Planner Agent"
           description="Creating roadmap and architecture"
@@ -136,7 +138,11 @@ export default function GenerationStatus() {
           description="Preparing investor presentation"
           status={pitch}
         />
+
       </div>
+
     </section>
+
   );
+
 }
