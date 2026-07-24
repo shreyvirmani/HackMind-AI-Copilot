@@ -10,6 +10,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
+    "@dicebear/adventurer": "^9.4.2",
+    "@dicebear/avataaars": "^9.4.2",
+    "@dicebear/bottts": "^9.4.2",
+    "@dicebear/collection": "^9.4.2",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/pixel-art": "^9.4.2",
     "@hookform/resolvers": "^5.4.0",
     "@supabase/supabase-js": "^2.110.7",
     "@tanstack/react-query": "^5.101.2",

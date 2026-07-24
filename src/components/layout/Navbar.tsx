@@ -45,6 +45,9 @@ export default function Navbar() {
 
   useEffect(() => {
 
+    if (!user) return;
+
+
     async function loadProjects() {
 
       try {
@@ -67,7 +70,8 @@ export default function Navbar() {
 
     loadProjects();
 
-  }, []);
+
+  }, [user]);
 
 
 

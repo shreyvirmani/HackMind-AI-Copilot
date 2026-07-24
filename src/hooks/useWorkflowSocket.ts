@@ -71,10 +71,6 @@ export function useWorkflowSocket() {
 
     if (!workflowId) {
 
-      console.error(
-        "No workflow id found"
-      );
-
       return;
 
     }
@@ -94,13 +90,6 @@ export function useWorkflowSocket() {
 
 
 
-    console.log(
-      "Connecting websocket:",
-      wsUrl
-    );
-
-
-
     const socket =
       new WebSocket(wsUrl);
 
@@ -116,12 +105,6 @@ export function useWorkflowSocket() {
 
 
     socket.onopen = () => {
-
-
-      console.log(
-        "✅ Workflow websocket connected"
-      );
-
 
 
       pingInterval =
@@ -145,6 +128,7 @@ export function useWorkflowSocket() {
 
 
 
+
     socket.onmessage = (event) => {
 
 
@@ -152,12 +136,6 @@ export function useWorkflowSocket() {
         JSON.parse(
           event.data
         );
-
-
-      console.log(
-        "Workflow Event:",
-        message
-      );
 
 
 
@@ -289,20 +267,14 @@ export function useWorkflowSocket() {
 
     socket.onerror = () => {
 
-      console.warn(
-        "Workflow websocket error"
-      );
+      // Silent fail.
+      // Connection issues are handled by socket close.
 
     };
 
 
 
     socket.onclose = () => {
-
-
-      console.log(
-        "🔌 Workflow websocket disconnected"
-      );
 
 
       if (pingInterval) {

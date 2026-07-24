@@ -5,60 +5,90 @@ import { supabase } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 import {
-  User,
   Shield,
   LogOut,
+  KeyRound,
+  Monitor,
+  Mail,
+  User,
+  RefreshCcw,
 } from "lucide-react";
+
 
 
 export default function SettingsPage() {
 
+
   const router = useRouter();
 
+
   const [user, setUser] = useState<any>(null);
+
   const [name, setName] = useState("");
+
   const [saving, setSaving] = useState(false);
+
+  const [password, setPassword] = useState("");
+
+  const [resetLoading, setResetLoading] = useState(false);
+
+  const [session, setSession] = useState<any>(null);
+
+
 
 
   useEffect(() => {
 
-    async function getUser() {
-
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
-
-
-      if (session?.user) {
-
-        setUser(session.user);
-
-        setName(
-          session.user.user_metadata?.full_name ||
-          session.user.user_metadata?.name ||
-          ""
-        );
-
-      }
-
-    }
-
-
-    getUser();
+    loadUser();
 
   }, []);
 
 
 
 
+
+  async function loadUser() {
+
+
+    const {
+      data
+    } = await supabase.auth.getSession();
+
+
+
+    if (data.session) {
+
+      setSession(data.session);
+
+      const currentUser =
+        data.session.user;
+
+
+      setUser(currentUser);
+
+
+      setName(
+        currentUser.user_metadata?.full_name ||
+        currentUser.email?.split("@")[0] ||
+        ""
+      );
+
+    }
+
+  }
+
+
+
+
+
   async function updateName() {
+
 
     if (!name.trim()) return;
 
 
     setSaving(true);
+
 
 
     const {
@@ -74,19 +104,12 @@ export default function SettingsPage() {
 
 
 
-    if (error) {
+    if (!error) {
 
-      console.log(error);
-
-      setSaving(false);
-
-      return;
+      setUser(data.user);
 
     }
 
-
-
-    setUser(data.user);
 
     setSaving(false);
 
@@ -96,7 +119,99 @@ export default function SettingsPage() {
 
 
 
-  async function handleLogout() {
+  async function changePassword() {
+
+
+    if (!password.trim()) return;
+
+
+    const {
+      error
+    } = await supabase.auth.updateUser({
+
+      password,
+
+    });
+
+
+
+    if (!error) {
+
+      setPassword("");
+
+      alert(
+        "Password updated successfully"
+      );
+
+    }
+
+
+    else {
+
+      alert(
+        error.message
+      );
+
+    }
+
+  }
+
+
+
+
+
+  async function sendResetEmail() {
+
+
+    if (!user?.email) return;
+
+
+    setResetLoading(true);
+
+
+
+    const {
+      error
+    } =
+      await supabase.auth.resetPasswordForEmail(
+        user.email,
+        {
+          redirectTo:
+            `${window.location.origin}/reset-password`,
+        }
+      );
+
+
+
+    setResetLoading(false);
+
+
+
+    if (!error) {
+
+      alert(
+        "Password reset email sent"
+      );
+
+    }
+
+    else {
+
+      alert(
+        error.message
+      );
+
+    }
+
+  }
+
+
+
+
+
+
+
+  async function logoutCurrent() {
 
     await supabase.auth.signOut();
 
@@ -108,12 +223,38 @@ export default function SettingsPage() {
 
 
 
+  async function logoutAllSessions() {
+
+
+    await supabase.auth.signOut({
+      scope: "global",
+    });
+
+
+    router.push("/login");
+
+  }
+
+
+
+
+
+
   return (
 
-    <main className="min-h-screen bg-black text-white px-6 py-12">
+    <main
+      className="
+        min-h-screen
+        bg-black
+        text-white
+        px-6
+        py-12
+      "
+    >
 
 
       <div className="max-w-4xl mx-auto">
+
 
 
         <h1 className="text-4xl font-bold">
@@ -122,16 +263,19 @@ export default function SettingsPage() {
 
 
         <p className="mt-2 text-zinc-400">
-          Manage your account and preferences.
+          Manage your HackMind account and security.
         </p>
 
 
 
 
 
-        {/* Profile Section */}
 
-        <div
+
+        {/* Profile */}
+
+
+        <section
           className="
             mt-10
             rounded-2xl
@@ -162,33 +306,25 @@ export default function SettingsPage() {
               "
             >
 
-              {
-                name
-                  ? name.charAt(0).toUpperCase()
-                  : "U"
-              }
+              {name.charAt(0).toUpperCase() || "U"}
 
             </div>
-
 
 
             <div>
 
               <h2 className="text-xl font-semibold">
-                User Profile
+                Profile
               </h2>
 
-
               <p className="text-zinc-400">
-                Your HackMind account details
+                Manage your personal information
               </p>
-
 
             </div>
 
 
           </div>
-
 
 
 
@@ -197,122 +333,66 @@ export default function SettingsPage() {
           <div className="mt-8 space-y-5">
 
 
-            <div>
+            <input
 
-              <label className="text-sm text-zinc-400">
-                Display Name
-              </label>
+              value={name}
 
+              onChange={(e)=>setName(e.target.value)}
 
-              <div className="flex gap-3 mt-2">
+              className="
+                w-full
+                rounded-xl
+                border
+                border-white/10
+                bg-black/30
+                px-4
+                py-3
+                outline-none
+              "
 
+              placeholder="Display name"
 
-                <input
-
-                  value={name}
-
-                  onChange={(e)=>setName(e.target.value)}
-
-                  placeholder="Enter your name"
-
-                  className="
-                    flex-1
-                    rounded-xl
-                    border
-                    border-white/10
-                    bg-black/30
-                    px-4
-                    py-3
-                    text-white
-                    outline-none
-                    focus:border-cyan-400
-                  "
-
-                />
+            />
 
 
 
-                <button
+            <button
 
-                  onClick={updateName}
+              onClick={updateName}
 
-                  disabled={saving}
+              disabled={saving}
 
-                  className="
-                    rounded-xl
-                    bg-cyan-500
-                    px-5
-                    font-medium
-                    text-black
-                    hover:bg-cyan-400
-                    transition
-                    disabled:opacity-50
-                  "
+              className="
+                rounded-xl
+                bg-cyan-500
+                px-5
+                py-3
+                text-black
+              "
 
-                >
+            >
 
-                  {
-                    saving
-                    ? "Saving..."
-                    : "Save"
-                  }
+              {
+                saving
+                ? "Saving..."
+                : "Save Profile"
+              }
 
-
-                </button>
-
-
-              </div>
-
-
-            </div>
+            </button>
 
 
 
 
 
             <div className="flex justify-between">
-
 
               <span className="text-zinc-400">
                 Email
               </span>
 
-
               <span>
-                {
-                  user?.email || "Loading..."
-                }
+                {user?.email}
               </span>
-
-
-            </div>
-
-
-
-
-
-            <div className="flex justify-between">
-
-
-              <span className="text-zinc-400">
-                Account Created
-              </span>
-
-
-              <span>
-
-                {
-                  user?.created_at
-                  ?
-                  new Date(
-                    user.created_at
-                  ).toLocaleDateString()
-                  :
-                  "Loading..."
-                }
-
-              </span>
-
 
             </div>
 
@@ -320,7 +400,7 @@ export default function SettingsPage() {
           </div>
 
 
-        </div>
+        </section>
 
 
 
@@ -328,9 +408,12 @@ export default function SettingsPage() {
 
 
 
-        {/* Security Section */}
 
-        <div
+
+        {/* Security */}
+
+
+        <section
           className="
             mt-6
             rounded-2xl
@@ -341,31 +424,111 @@ export default function SettingsPage() {
           "
         >
 
-          <div className="flex items-center gap-3">
+
+          <div className="flex gap-3 items-center">
+
+            <Shield />
+
+            <h2 className="text-xl font-semibold">
+              Security
+            </h2>
+
+          </div>
 
 
-            <Shield size={22}/>
 
 
-            <div>
 
-              <h2 className="text-xl font-semibold">
-                Account Security
-              </h2>
+          <div className="mt-6 space-y-4">
 
 
-              <p className="text-zinc-400">
-                Authentication managed by Supabase
-              </p>
+
+            <input
+
+              type="password"
+
+              value={password}
+
+              onChange={(e)=>setPassword(e.target.value)}
+
+              placeholder="New password"
+
+              className="
+                w-full
+                rounded-xl
+                border
+                border-white/10
+                bg-black/30
+                px-4
+                py-3
+              "
+
+            />
 
 
-            </div>
+
+            <button
+
+              onClick={changePassword}
+
+              className="
+                flex
+                items-center
+                gap-2
+                rounded-xl
+                bg-white
+                px-5
+                py-3
+                text-black
+              "
+
+            >
+
+              <KeyRound size={18}/>
+
+              Update Password
+
+            </button>
+
+
+
+
+
+
+            <button
+
+              onClick={sendResetEmail}
+
+              className="
+                flex
+                items-center
+                gap-2
+                rounded-xl
+                border
+                border-white/10
+                px-5
+                py-3
+              "
+
+            >
+
+              <Mail size={18}/>
+
+              {
+                resetLoading
+                ? "Sending..."
+                : "Send Reset Email"
+              }
+
+
+            </button>
 
 
           </div>
 
 
-        </div>
+
+        </section>
 
 
 
@@ -373,9 +536,109 @@ export default function SettingsPage() {
 
 
 
-        {/* Logout Section */}
 
-        <div
+
+        {/* Active Sessions */}
+
+
+        <section
+          className="
+            mt-6
+            rounded-2xl
+            border
+            border-white/10
+            bg-white/5
+            p-6
+          "
+        >
+
+
+          <div className="flex gap-3 items-center">
+
+
+            <Monitor />
+
+            <h2 className="text-xl font-semibold">
+              Active Session
+            </h2>
+
+
+          </div>
+
+
+
+
+          <div className="mt-5 space-y-3 text-zinc-300">
+
+
+            <p>
+              Provider:
+              {" "}
+              {user?.app_metadata?.provider || "Email"}
+            </p>
+
+
+            <p>
+              Last Sign In:
+              {" "}
+              {
+                user?.last_sign_in_at
+                ?
+                new Date(
+                  user.last_sign_in_at
+                ).toLocaleString()
+                :
+                "Unknown"
+              }
+            </p>
+
+
+          </div>
+
+
+
+
+
+          <button
+
+            onClick={logoutAllSessions}
+
+            className="
+              mt-6
+              flex
+              items-center
+              gap-2
+              rounded-xl
+              border
+              border-red-500/30
+              bg-red-500/10
+              px-5
+              py-3
+              text-red-400
+            "
+
+          >
+
+            <RefreshCcw size={18}/>
+
+            Logout All Devices
+
+          </button>
+
+
+        </section>
+
+
+
+
+
+
+
+
+        {/* Logout */}
+
+
+        <section
           className="
             mt-6
             rounded-2xl
@@ -392,16 +655,10 @@ export default function SettingsPage() {
           </h2>
 
 
-          <p className="mt-2 text-zinc-400">
-            Sign out from your HackMind account.
-          </p>
-
-
-
 
           <button
 
-            onClick={handleLogout}
+            onClick={logoutCurrent}
 
             className="
               mt-5
@@ -412,9 +669,6 @@ export default function SettingsPage() {
               bg-red-500
               px-5
               py-3
-              font-medium
-              hover:bg-red-600
-              transition
             "
 
           >
@@ -423,11 +677,12 @@ export default function SettingsPage() {
 
             Logout
 
-
           </button>
 
 
-        </div>
+
+        </section>
+
 
 
 
