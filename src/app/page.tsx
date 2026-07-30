@@ -10,7 +10,6 @@ import Footer from "@/components/landing/Footer";
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#07090f] text-white">
-
       <Navbar />
 
       <Hero />
@@ -26,7 +25,6 @@ export default function HomePage() {
       <FAQ />
 
       <Footer />
-
     </main>
   );
 }

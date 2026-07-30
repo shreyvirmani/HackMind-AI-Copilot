@@ -16,21 +16,16 @@ export default function Judge({ judge }: Props) {
       {/* Header */}
 
       <div className="mb-8">
-
         <p className="text-sm uppercase tracking-widest text-emerald-400">
           AI Evaluation
         </p>
 
-        <h2 className="mt-2 text-3xl font-bold text-white">
-          Judge Report
-        </h2>
-
+        <h2 className="mt-2 text-3xl font-bold text-white">Judge Report</h2>
       </div>
 
       {/* Overall Score */}
 
       <div className="mb-10 flex justify-center">
-
         <div
           className="
             flex
@@ -49,48 +44,33 @@ export default function Judge({ judge }: Props) {
             {judge.overall_score}
           </span>
 
-          <span className="mt-1 text-sm text-zinc-400">
-            /100
-          </span>
+          <span className="mt-1 text-sm text-zinc-400">/100</span>
         </div>
-
       </div>
 
       {/* Scores */}
 
       <div className="space-y-5">
-
         {judge.scores.map((item: any, index: number) => (
-
           <div key={index}>
-
             <div className="mb-2 flex justify-between">
-
-              <span className="text-white">
-                {item.category}
-              </span>
+              <span className="text-white">{item.category}</span>
 
               <span className="font-semibold text-cyan-400">
                 {item.score}/10
               </span>
-
             </div>
 
             <div className="h-3 rounded-full bg-zinc-800">
-
               <div
                 className="h-3 rounded-full bg-gradient-to-r from-cyan-400 to-blue-600"
                 style={{
                   width: `${item.score * 10}%`,
                 }}
               />
-
             </div>
-
           </div>
-
         ))}
-
       </div>
 
       {/* Summary */}
@@ -105,33 +85,21 @@ export default function Judge({ judge }: Props) {
           p-5
         "
       >
+        <h3 className="mb-3 font-semibold text-white">AI Verdict</h3>
 
-        <h3 className="mb-3 font-semibold text-white">
-          AI Verdict
-        </h3>
-
-        <p className="leading-7 text-zinc-400">
-          {judge.overall_feedback}
-        </p>
-
+        <p className="leading-7 text-zinc-400">{judge.overall_feedback}</p>
       </div>
 
       {/* Strengths */}
 
       <div className="mt-8">
-
-        <h3 className="mb-4 font-semibold text-emerald-400">
-          Strengths
-        </h3>
+        <h3 className="mb-4 font-semibold text-emerald-400">Strengths</h3>
 
         <div className="space-y-3">
-
-          {judge.strengths.map(
-            (item: string, index: number) => (
-
-              <div
-                key={index}
-                className="
+          {judge.strengths.map((item: string, index: number) => (
+            <div
+              key={index}
+              className="
                   rounded-xl
                   border
                   border-emerald-500/20
@@ -140,33 +108,23 @@ export default function Judge({ judge }: Props) {
                   text-sm
                   text-zinc-300
                 "
-              >
-                ✅ {item}
-              </div>
-
-            )
-          )}
-
+            >
+              ✅ {item}
+            </div>
+          ))}
         </div>
-
       </div>
 
       {/* Improvements */}
 
       <div className="mt-8">
-
-        <h3 className="mb-4 font-semibold text-yellow-400">
-          Improvements
-        </h3>
+        <h3 className="mb-4 font-semibold text-yellow-400">Improvements</h3>
 
         <div className="space-y-3">
-
-          {judge.improvements.map(
-            (item: string, index: number) => (
-
-              <div
-                key={index}
-                className="
+          {judge.improvements.map((item: string, index: number) => (
+            <div
+              key={index}
+              className="
                   rounded-xl
                   border
                   border-yellow-500/20
@@ -175,17 +133,12 @@ export default function Judge({ judge }: Props) {
                   text-sm
                   text-zinc-300
                 "
-              >
-                💡 {item}
-              </div>
-
-            )
-          )}
-
+            >
+              💡 {item}
+            </div>
+          ))}
         </div>
-
       </div>
-
     </section>
   );
 }

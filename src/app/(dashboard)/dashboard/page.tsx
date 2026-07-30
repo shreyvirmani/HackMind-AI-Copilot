@@ -10,39 +10,21 @@ import RecentProjects from "@/components/dashboardWorkspace/RecentProjects";
 
 import { useAuth } from "@/providers/AuthProvider";
 
-
 export default function DashboardPage() {
-
   const { user, loading } = useAuth();
 
   const router = useRouter();
 
   const [templatePrompt, setTemplatePrompt] = useState("");
 
-
-
-
   useEffect(() => {
-
     if (!loading && !user) {
       router.replace("/login");
     }
-
-  }, [
-    loading,
-    user,
-    router
-  ]);
-
-
-
-
-
+  }, [loading, user, router]);
 
   if (loading) {
-
     return (
-
       <div
         className="
           flex
@@ -51,7 +33,6 @@ export default function DashboardPage() {
           justify-center
         "
       >
-
         <div
           className="
             flex
@@ -60,7 +41,6 @@ export default function DashboardPage() {
             gap-4
           "
         >
-
           <div
             className="
               h-10
@@ -73,7 +53,6 @@ export default function DashboardPage() {
             "
           />
 
-
           <p
             className="
               text-sm
@@ -82,27 +61,12 @@ export default function DashboardPage() {
           >
             Loading HackMind workspace...
           </p>
-
-
         </div>
-
       </div>
-
     );
-
   }
 
-
-
-
-
-
   if (!user) return null;
-
-
-
-
-
 
   const userName =
     user.user_metadata?.full_name ||
@@ -110,13 +74,7 @@ export default function DashboardPage() {
     user.email?.split("@")[0] ||
     "Builder";
 
-
-
-
-
-
   return (
-
     <div
       className="
         relative
@@ -124,11 +82,6 @@ export default function DashboardPage() {
         overflow-hidden
       "
     >
-
-
-
-
-
       {/* Background Glow */}
 
       <div
@@ -146,15 +99,9 @@ export default function DashboardPage() {
         "
       />
 
-
-
-
-
-
       {/* Welcome */}
 
       <div>
-
         <p
           className="
             text-sm
@@ -163,7 +110,6 @@ export default function DashboardPage() {
         >
           Welcome back, {userName} 👋
         </p>
-
 
         <h2
           className="
@@ -176,7 +122,6 @@ export default function DashboardPage() {
           Ready to build your next project?
         </h2>
 
-
         <p
           className="
             mt-2
@@ -185,36 +130,16 @@ export default function DashboardPage() {
             text-zinc-400
           "
         >
-          Turn your ideas into complete projects with
-          AI-powered planning, research and execution.
+          Turn your ideas into complete projects with AI-powered planning,
+          research and execution.
         </p>
-
-
       </div>
-
-
-
-
-
-
-
-
 
       {/* Hero */}
 
       <section>
-
         <Hero />
-
       </section>
-
-
-
-
-
-
-
-
 
       {/* AI Project Builder */}
 
@@ -230,8 +155,6 @@ export default function DashboardPage() {
           backdrop-blur-xl
         "
       >
-
-
         <div
           className="
             pointer-events-none
@@ -246,17 +169,12 @@ export default function DashboardPage() {
           "
         />
 
-
-
         <div
           className="
             relative
             mb-6
           "
         >
-
-
-
           <div
             className="
               inline-flex
@@ -274,14 +192,8 @@ export default function DashboardPage() {
               shadow-[0_0_20px_rgba(34,211,238,0.15)]
             "
           >
-
             ✨ AI Project Builder
-
           </div>
-
-
-
-
 
           <h2
             className="
@@ -296,14 +208,8 @@ export default function DashboardPage() {
               text-transparent
             "
           >
-
             Build your next project with AI
-
           </h2>
-
-
-
-
 
           <p
             className="
@@ -313,35 +219,13 @@ export default function DashboardPage() {
               text-zinc-400
             "
           >
-
-            Describe your idea and HackMind Copilot will
-            generate research, architecture, evaluation
-            and execution roadmap.
-
+            Describe your idea and HackMind Copilot will generate research,
+            architecture, evaluation and execution roadmap.
           </p>
-
-
         </div>
 
-
-
-
-
-        <PromptComposer
-          templatePrompt={templatePrompt}
-        />
-
-
-
+        <PromptComposer templatePrompt={templatePrompt} />
       </section>
-
-
-
-
-
-
-
-
 
       {/* Quick Templates */}
 
@@ -355,21 +239,8 @@ export default function DashboardPage() {
           backdrop-blur-xl
         "
       >
-
-        <QuickTemplates
-          onSelectTemplate={setTemplatePrompt}
-        />
-
-
+        <QuickTemplates onSelectTemplate={setTemplatePrompt} />
       </section>
-
-
-
-
-
-
-
-
 
       {/* Recent Projects */}
 
@@ -383,14 +254,11 @@ export default function DashboardPage() {
           backdrop-blur-xl
         "
       >
-
-
         <div
           className="
             mb-6
           "
         >
-
           <h2
             className="
               text-xl
@@ -401,7 +269,6 @@ export default function DashboardPage() {
             Recent Projects
           </h2>
 
-
           <p
             className="
               mt-1
@@ -411,23 +278,10 @@ export default function DashboardPage() {
           >
             Continue building and improving your AI-powered ideas.
           </p>
-
-
         </div>
 
-
-
-
-
         <RecentProjects />
-
-
       </section>
-
-
-
     </div>
-
   );
-
 }

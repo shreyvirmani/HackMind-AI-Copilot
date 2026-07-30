@@ -3,15 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import {
-  Sparkles,
-  ArrowUp,
-  Loader2,
-} from "lucide-react";
+import { Sparkles, ArrowUp, Loader2 } from "lucide-react";
 
 import { startWorkflow } from "@/services/workflow";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/AuthProvider";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
 interface PromptComposerProps {
   templatePrompt: string;
@@ -20,26 +17,24 @@ interface PromptComposerProps {
 export default function PromptComposer({
   templatePrompt,
 }: PromptComposerProps) {
-
   const router = useRouter();
 
   const { user } = useAuth();
 
+  const { handleApiError } = useApiErrorHandler();
+
   const [idea, setIdea] = useState("");
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
   // ----------------------------
   // Auto Fill Template
   // ----------------------------
 
   useEffect(() => {
-
     if (templatePrompt) {
       setIdea(templatePrompt);
     }
-
   }, [templatePrompt]);
 
   // ----------------------------
@@ -47,7 +42,6 @@ export default function PromptComposer({
   // ----------------------------
 
   async function handleBuildProject() {
-
     if (!idea.trim()) {
       toast.error("Please enter a project idea.");
       return;
@@ -59,62 +53,31 @@ export default function PromptComposer({
     }
 
     try {
-
       setLoading(true);
 
-      const workflow =
-        await startWorkflow(
-          idea,
-          user.id
-        );
+      const workflow = await startWorkflow(idea, user.id);
 
-      console.log(
-        "Workflow Started:",
-        workflow
-      );
+      console.log("Workflow Started:", workflow);
 
-      sessionStorage.removeItem(
-        "hackmind-workflow"
-      );
+      sessionStorage.removeItem("hackmind-workflow");
 
-      sessionStorage.removeItem(
-        "hackmind-project-id"
-      );
+      sessionStorage.removeItem("hackmind-project-id");
 
-      sessionStorage.setItem(
-        "hackmind-workflow-id",
-        workflow.workflow_id
-      );
+      sessionStorage.setItem("hackmind-workflow-id", workflow.workflow_id);
 
-      sessionStorage.setItem(
-        "hackmind-idea",
-        idea
-      );
+      sessionStorage.setItem("hackmind-idea", idea);
 
-      toast.success(
-        "AI agents have started building your project."
-      );
+      toast.success("AI agents have started building your project.");
 
       router.push("/generation");
-
     } catch (error) {
-
-      console.error(error);
-
-      toast.error(
-        "Failed to start workflow."
-      );
-
+      handleApiError(error, "Failed to start workflow.");
     } finally {
-
       setLoading(false);
-
     }
-
   }
 
   return (
-
     <section
       id="prompt-composer"
       className="
@@ -126,9 +89,7 @@ export default function PromptComposer({
       p-8
       "
     >
-
       <div className="mb-6 flex items-center gap-3">
-
         <div
           className="
           flex
@@ -142,34 +103,23 @@ export default function PromptComposer({
           to-blue-600
           "
         >
-
-          <Sparkles
-            className="text-white"
-            size={22}
-          />
-
+          <Sparkles className="text-white" size={22} />
         </div>
 
         <div>
-
           <h2 className="text-xl font-semibold text-white">
             Build Your Next Project
           </h2>
 
           <p className="text-sm text-zinc-500">
-            Describe your startup,
-            hackathon or AI idea.
+            Describe your startup, hackathon or AI idea.
           </p>
-
         </div>
-
       </div>
 
       <textarea
         value={idea}
-        onChange={(e) =>
-          setIdea(e.target.value)
-        }
+        onChange={(e) => setIdea(e.target.value)}
         rows={6}
         placeholder="Example: Build an AI platform that helps students find hackathon teammates..."
         className="
@@ -191,7 +141,6 @@ export default function PromptComposer({
       />
 
       <div className="mt-6 flex justify-end">
-
         <button
           onClick={handleBuildProject}
           disabled={loading}
@@ -213,32 +162,19 @@ export default function PromptComposer({
           disabled:opacity-60
           "
         >
-
-          {
-            loading
-              ? (
-                <>
-                  <Loader2
-                    className="animate-spin"
-                    size={18}
-                  />
-                  Starting AI...
-                </>
-              )
-              : (
-                <>
-                  🚀 Build My Project
-                  <ArrowUp size={18}/>
-                </>
-              )
-          }
-
+          {loading ? (
+            <>
+              <Loader2 className="animate-spin" size={18} />
+              Starting AI...
+            </>
+          ) : (
+            <>
+              🚀 Build My Project
+              <ArrowUp size={18} />
+            </>
+          )}
         </button>
-
       </div>
-
     </section>
-
   );
-
 }

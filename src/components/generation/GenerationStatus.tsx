@@ -7,7 +7,6 @@ import AgentCard from "./AgentCard";
 import { useWorkflowSocket } from "@/hooks/useWorkflowSocket";
 
 export default function GenerationStatus() {
-
   const router = useRouter();
 
   const {
@@ -22,28 +21,14 @@ export default function GenerationStatus() {
   } = useWorkflowSocket();
 
   useEffect(() => {
-
     if (finished && projectId) {
+      sessionStorage.setItem("hackmind-project-id", projectId);
 
-      sessionStorage.setItem(
-        "hackmind-project-id",
-        projectId
-      );
-
-      router.replace(
-        `/projects/${projectId}`
-      );
-
+      router.replace(`/projects/${projectId}`);
     }
-
-  }, [
-    finished,
-    projectId,
-    router,
-  ]);
+  }, [finished, projectId, router]);
 
   if (failed) {
-
     return (
       <section
         className="
@@ -56,22 +41,14 @@ export default function GenerationStatus() {
         p-10
         "
       >
+        <h1 className="text-3xl font-bold text-red-400">Workflow Failed</h1>
 
-        <h1 className="text-3xl font-bold text-red-400">
-          Workflow Failed
-        </h1>
-
-        <p className="mt-4 text-zinc-400">
-          {error}
-        </p>
-
+        <p className="mt-4 text-zinc-400">{error}</p>
       </section>
     );
-
   }
 
   return (
-
     <section
       className="
       mx-auto
@@ -83,9 +60,7 @@ export default function GenerationStatus() {
       p-10
       "
     >
-
       <div className="mb-10 text-center">
-
         <h1
           className="
           text-4xl
@@ -104,7 +79,6 @@ export default function GenerationStatus() {
         >
           HackMind AI agents are collaborating in real time.
         </p>
-
       </div>
 
       <div
@@ -114,7 +88,6 @@ export default function GenerationStatus() {
         md:grid-cols-2
         "
       >
-
         <AgentCard
           title="Planner Agent"
           description="Creating roadmap and architecture"
@@ -138,11 +111,7 @@ export default function GenerationStatus() {
           description="Preparing investor presentation"
           status={pitch}
         />
-
       </div>
-
     </section>
-
   );
-
 }

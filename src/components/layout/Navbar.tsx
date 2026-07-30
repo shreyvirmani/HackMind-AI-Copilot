@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -10,6 +10,7 @@ import {
   Command,
   ChevronDown,
   LogOut,
+  Crown,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -17,13 +18,14 @@ import { toast } from "sonner";
 import { useAuth } from "@/providers/AuthProvider";
 import { signOut } from "@/lib/supabase/auth";
 
-import { getProjects, Project } from "@/services/projects";
+import { useSubscription } from "@/hooks/useSubscription";
+import PremiumBadge from "@/components/billing/PremiumBadge";
 
 
 export default function Navbar() {
 
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] =
+    useState(false);
 
   const [notificationsOpen, setNotificationsOpen] =
     useState(false);
@@ -31,49 +33,13 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] =
     useState("");
 
-  const [projects, setProjects] =
-    useState<Project[]>([]);
-
 
   const router = useRouter();
 
+
   const { user } = useAuth();
 
-
-
-
-
-  useEffect(() => {
-
-    if (!user) return;
-
-
-    async function loadProjects() {
-
-      try {
-
-        const data = await getProjects();
-
-        setProjects(data);
-
-      } catch (error) {
-
-        console.error(
-          "Failed to load projects",
-          error
-        );
-
-      }
-
-    }
-
-
-    loadProjects();
-
-
-  }, [user]);
-
-
+  const { subscription } = useSubscription();
 
 
 
@@ -93,7 +59,7 @@ export default function Navbar() {
       router.replace("/login");
 
 
-    } catch (error) {
+    } catch(error){
 
       console.error(error);
 
@@ -108,7 +74,6 @@ export default function Navbar() {
 
 
 
-
   const username =
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
@@ -116,41 +81,8 @@ export default function Navbar() {
     "Guest";
 
 
-
   const avatar =
     username.charAt(0).toUpperCase();
-
-
-
-
-
-
-  const filteredProjects =
-    projects
-      .filter((project) => {
-
-        const query =
-          searchQuery.toLowerCase();
-
-
-        return (
-
-          project.project_title
-            ?.toLowerCase()
-            .includes(query)
-
-          ||
-
-          project.idea
-            ?.toLowerCase()
-            .includes(query)
-
-        );
-
-      })
-      .slice(0, 5);
-
-
 
 
 
@@ -175,7 +107,6 @@ export default function Navbar() {
     >
 
 
-
       {/* Search */}
 
       <div className="relative flex items-center gap-4">
@@ -195,9 +126,6 @@ export default function Navbar() {
             py-2.5
             text-sm
             text-zinc-400
-            transition
-            hover:border-white/20
-            hover:bg-white/[0.06]
             w-[360px]
           "
         >
@@ -228,7 +156,6 @@ export default function Navbar() {
           />
 
 
-
           <div
             className="
               flex
@@ -252,121 +179,7 @@ export default function Navbar() {
         </div>
 
 
-
-
-
-        {
-          searchQuery &&
-          filteredProjects.length > 0 && (
-
-          <div
-            className="
-              absolute
-              top-16
-              left-0
-              w-[360px]
-              overflow-hidden
-              rounded-2xl
-              border
-              border-white/10
-              bg-[#0d1117]
-              shadow-2xl
-            "
-          >
-
-            {
-              filteredProjects.map(
-                (project)=> (
-
-                <button
-
-                  key={project.id}
-
-                  onClick={() => {
-
-                    router.push(
-                      `/projects/${project.id}`
-                    );
-
-                    setSearchQuery("");
-
-                  }}
-
-                  className="
-                    w-full
-                    px-4
-                    py-3
-                    text-left
-                    transition
-                    hover:bg-white/10
-                  "
-
-                >
-
-                  <p
-                    className="
-                      text-sm
-                      font-medium
-                      text-white
-                    "
-                  >
-                    {project.project_title}
-                  </p>
-
-
-                  <p
-                    className="
-                      mt-1
-                      truncate
-                      text-xs
-                      text-zinc-500
-                    "
-                  >
-                    {project.idea}
-                  </p>
-
-
-                </button>
-
-              ))
-
-            }
-
-
-          </div>
-
-        )}
-
-
-
-
-
-        <button
-
-          onClick={() =>
-            setSearchOpen(!searchOpen)
-          }
-
-          className="
-            md:hidden
-            rounded-xl
-            border
-            border-white/10
-            p-2
-            text-zinc-400
-          "
-
-        >
-
-          <Search size={20}/>
-
-        </button>
-
-
       </div>
-
-
-
 
 
 
@@ -383,8 +196,9 @@ export default function Navbar() {
       >
 
 
+        <PremiumBadge />
 
-        {/* AI Status */}
+
 
         <div
           className="
@@ -406,7 +220,6 @@ export default function Navbar() {
             className="text-cyan-400"
           />
 
-
           <span
             className="
               text-sm
@@ -416,10 +229,7 @@ export default function Navbar() {
             Copilot Online
           </span>
 
-
         </div>
-
-
 
 
 
@@ -438,105 +248,57 @@ export default function Navbar() {
             }
 
             className="
-              relative
               rounded-xl
               border
               border-white/10
               bg-white/[0.03]
               p-3
               text-zinc-400
-              transition
               hover:bg-white/10
-              hover:text-white
             "
 
           >
 
             <Bell size={19}/>
 
-
-            <span
-              className="
-                absolute
-                right-2
-                top-2
-                h-2
-                w-2
-                rounded-full
-                bg-blue-400
-              "
-            />
-
-
           </button>
-
-
-
 
 
           {
             notificationsOpen && (
 
-            <div
-              className="
-                absolute
-                right-0
-                mt-3
-                w-72
-                rounded-2xl
-                border
-                border-white/10
-                bg-[#0d1117]
-                p-4
-                shadow-xl
-              "
-            >
-
-              <h3
-                className="
-                  font-semibold
-                  text-white
-                "
-              >
-                Notifications
-              </h3>
-
-
-
               <div
                 className="
-                  mt-4
-                  space-y-3
+                  absolute
+                  right-0
+                  mt-3
+                  w-72
+                  rounded-2xl
+                  border
+                  border-white/10
+                  bg-[#0d1117]
+                  p-4
                 "
               >
 
-                <p className="text-sm text-zinc-400">
+                <h3 className="font-semibold text-white">
+                  Notifications
+                </h3>
+
+                <p className="mt-3 text-sm text-zinc-400">
                   ✓ AI roadmap generated
                 </p>
 
-
-                <p className="text-sm text-zinc-400">
+                <p className="mt-2 text-sm text-zinc-400">
                   ✓ Project analysis completed
                 </p>
 
-
-                <p className="text-sm text-zinc-400">
-                  ✓ Pitch deck ready
-                </p>
-
-
               </div>
 
-
-            </div>
-
-          )}
+            )
+          }
 
         </div>
-
-
-
-
 
 
 
@@ -566,15 +328,13 @@ export default function Navbar() {
               bg-white/[0.03]
               px-3
               py-2
-              transition
-              hover:bg-white/10
             "
 
           >
 
-
             <div
               className="
+                relative
                 flex
                 h-9
                 w-9
@@ -592,62 +352,61 @@ export default function Navbar() {
 
               {avatar}
 
+
+              {
+                subscription?.is_pro && (
+
+                  <div
+                    className="
+                      absolute
+                      -right-1
+                      -top-1
+                      flex
+                      h-4
+                      w-4
+                      items-center
+                      justify-center
+                      rounded-full
+                      bg-yellow-400
+                    "
+                  >
+
+                    <Crown
+                      size={9}
+                      className="text-black"
+                    />
+
+                  </div>
+
+                )
+              }
+
+
             </div>
 
 
 
+            <div className="hidden sm:block text-left">
 
-            <div
-              className="
-                hidden
-                text-left
-                sm:block
-              "
-            >
-
-              <p
-                className="
-                  text-sm
-                  font-medium
-                  text-white
-                "
-              >
-
+              <p className="text-sm font-medium text-white">
                 {username}
-
               </p>
 
 
-
-              <p
-                className="
-                  text-xs
-                  text-zinc-500
-                "
-              >
-
+              <p className="text-xs text-zinc-500">
                 {user?.email}
-
               </p>
 
 
             </div>
-
-
 
 
 
             <ChevronDown
               size={16}
-              className={`
+              className="
                 text-zinc-500
-                transition-transform
-                ${
-                  profileOpen
-                  ? "rotate-180"
-                  : ""
-                }
-              `}
+              "
             />
 
 
@@ -657,97 +416,67 @@ export default function Navbar() {
 
 
 
-
-
           {
             profileOpen && (
 
-            <div
-              className="
-                absolute
-                right-0
-                mt-3
-                w-64
-                overflow-hidden
-                rounded-2xl
-                border
-                border-white/10
-                bg-[#0d1117]
-                shadow-2xl
-              "
-            >
-
-
               <div
                 className="
-                  border-b
+                  absolute
+                  right-0
+                  mt-3
+                  w-64
+                  rounded-2xl
+                  border
                   border-white/10
-                  p-4
+                  bg-[#0d1117]
+                  shadow-xl
                 "
               >
 
-                <p
-                  className="
-                    font-semibold
-                    text-white
-                  "
-                >
-                  {username}
-                </p>
+                <div className="p-4 border-b border-white/10">
+
+                  <p className="font-semibold text-white">
+                    {username}
+                  </p>
 
 
-                <p
+                  <p className="text-xs text-zinc-500 mt-1">
+                    {user?.email}
+                  </p>
+
+                </div>
+
+
+                <button
+
+                  onClick={handleLogout}
+
                   className="
-                    mt-1
-                    text-xs
-                    text-zinc-500
+                    flex
+                    w-full
+                    items-center
+                    gap-3
+                    px-4
+                    py-4
+                    text-red-400
                   "
+
                 >
-                  {user?.email}
-                </p>
+
+                  <LogOut size={18}/>
+
+                  Logout
+
+                </button>
 
 
               </div>
 
-
-
-
-
-              <button
-
-                onClick={handleLogout}
-
-                className="
-                  flex
-                  w-full
-                  items-center
-                  gap-3
-                  px-4
-                  py-4
-                  text-left
-                  text-red-400
-                  transition
-                  hover:bg-red-500/10
-                "
-
-              >
-
-                <LogOut size={18}/>
-
-                Logout
-
-
-              </button>
-
-
-
-            </div>
-
-          )}
+            )
+          }
 
 
         </div>
-
 
 
       </div>

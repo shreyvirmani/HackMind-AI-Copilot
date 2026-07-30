@@ -41,13 +41,9 @@ export default function SignupPage() {
         onSubmit={handleSignup}
         className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0d1117] p-8"
       >
-        <h1 className="mb-2 text-3xl font-bold text-white">
-          Create Account
-        </h1>
+        <h1 className="mb-2 text-3xl font-bold text-white">Create Account</h1>
 
-        <p className="mb-8 text-zinc-400">
-          Join HackMind AI Copilot
-        </p>
+        <p className="mb-8 text-zinc-400">Join HackMind AI Copilot</p>
 
         <input
           type="email"
@@ -76,10 +72,7 @@ export default function SignupPage() {
 
         <p className="mt-6 text-center text-zinc-500">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="text-cyan-400"
-          >
+          <Link href="/login" className="text-cyan-400">
             Login
           </Link>
         </p>

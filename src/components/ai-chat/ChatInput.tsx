@@ -7,9 +7,7 @@ interface ChatInputProps {
   onSend: (message: string) => void;
 }
 
-export default function ChatInput({
-  onSend,
-}: ChatInputProps) {
+export default function ChatInput({ onSend }: ChatInputProps) {
   const [message, setMessage] = useState("");
 
   function handleSend() {
@@ -19,9 +17,7 @@ export default function ChatInput({
     setMessage("");
   }
 
-  function handleKeyDown(
-    e: React.KeyboardEvent<HTMLTextAreaElement>
-  ) {
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -30,9 +26,7 @@ export default function ChatInput({
 
   return (
     <div className="p-4">
-
       <div className="flex items-end gap-3 rounded-2xl border border-white/10 bg-[#151922] p-3">
-
         <textarea
           rows={1}
           value={message}
@@ -74,9 +68,7 @@ export default function ChatInput({
         >
           <ArrowUp size={18} />
         </button>
-
       </div>
-
     </div>
   );
 }

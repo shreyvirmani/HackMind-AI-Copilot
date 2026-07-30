@@ -14,7 +14,6 @@ export default function PitchDeck({ pitch }: Props) {
       "
     >
       <div className="mb-8">
-
         <h2 className="text-3xl font-bold text-white">
           🎤 AI Generated Pitch Deck
         </h2>
@@ -22,13 +21,10 @@ export default function PitchDeck({ pitch }: Props) {
         <p className="mt-2 text-zinc-400">
           Presentation slides automatically created by HackMind AI.
         </p>
-
       </div>
 
       <div className="space-y-8">
-
         {pitch.slides.map((slide: any, index: number) => (
-
           <div
             key={index}
             className="
@@ -42,7 +38,6 @@ export default function PitchDeck({ pitch }: Props) {
               to-black
             "
           >
-
             <div
               className="
                 border-b
@@ -54,10 +49,7 @@ export default function PitchDeck({ pitch }: Props) {
                 justify-between
               "
             >
-
-              <h3 className="text-2xl font-bold text-white">
-                {slide.title}
-              </h3>
+              <h3 className="text-2xl font-bold text-white">{slide.title}</h3>
 
               <span
                 className="
@@ -72,13 +64,10 @@ export default function PitchDeck({ pitch }: Props) {
               >
                 Slide {index + 1}
               </span>
-
             </div>
 
             <div className="space-y-4 p-8">
-
               {slide.content.map((point: string, i: number) => (
-
                 <div
                   key={i}
                   className="
@@ -92,17 +81,11 @@ export default function PitchDeck({ pitch }: Props) {
                 >
                   • {point}
                 </div>
-
               ))}
-
             </div>
-
           </div>
-
         ))}
-
       </div>
-
     </section>
   );
 }

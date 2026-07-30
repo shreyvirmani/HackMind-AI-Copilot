@@ -17,9 +17,7 @@ export default function Overview({ roadmap }: Props) {
 
   return (
     <section className="rounded-3xl border border-white/10 bg-[#0d1117] p-8">
-
       <div className="mb-8 flex items-center justify-between">
-
         <div>
           <p className="text-sm uppercase tracking-widest text-cyan-400">
             Project Overview
@@ -35,37 +33,24 @@ export default function Overview({ roadmap }: Props) {
             {timeline.length} Phases
           </span>
         </div>
-
       </div>
 
       <div className="mb-8">
-        <h3 className="mb-3 text-lg font-semibold text-white">
-          Problem
-        </h3>
+        <h3 className="mb-3 text-lg font-semibold text-white">Problem</h3>
 
-        <p className="leading-7 text-zinc-400">
-          {roadmap.problem_statement}
-        </p>
+        <p className="leading-7 text-zinc-400">{roadmap.problem_statement}</p>
       </div>
 
       <div className="mb-8">
-        <h3 className="mb-3 text-lg font-semibold text-white">
-          Solution
-        </h3>
+        <h3 className="mb-3 text-lg font-semibold text-white">Solution</h3>
 
-        <p className="leading-7 text-zinc-400">
-          {roadmap.solution}
-        </p>
+        <p className="leading-7 text-zinc-400">{roadmap.solution}</p>
       </div>
 
       <div className="mb-8">
-
-        <h3 className="mb-4 text-lg font-semibold text-white">
-          Key Features
-        </h3>
+        <h3 className="mb-4 text-lg font-semibold text-white">Key Features</h3>
 
         <div className="flex flex-wrap gap-3">
-
           {features.map((feature: string, index: number) => (
             <span
               key={index}
@@ -74,32 +59,23 @@ export default function Overview({ roadmap }: Props) {
               {feature}
             </span>
           ))}
-
         </div>
-
       </div>
 
       <div>
-
-        <h3 className="mb-5 text-lg font-semibold text-white">
-          Tech Stack
-        </h3>
+        <h3 className="mb-5 text-lg font-semibold text-white">Tech Stack</h3>
 
         <div className="grid gap-5 md:grid-cols-2">
-
           {Object.entries(techStack).map(([category, tech]: any) => (
-
             <div
               key={category}
               className="rounded-2xl border border-white/10 bg-black/20 p-5"
             >
-
               <h4 className="mb-4 font-semibold capitalize text-white">
                 {category}
               </h4>
 
               <div className="flex flex-wrap gap-2">
-
                 {(tech ?? []).map((item: string, i: number) => (
                   <span
                     key={i}
@@ -108,17 +84,11 @@ export default function Overview({ roadmap }: Props) {
                     {item}
                   </span>
                 ))}
-
               </div>
-
             </div>
-
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }

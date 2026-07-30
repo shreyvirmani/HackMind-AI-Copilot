@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = [
-  "/dashboard",
-  "/generation",
-  "/projects",
-];
+const protectedRoutes = ["/dashboard", "/generation", "/projects"];
 
-const authRoutes = [
-  "/login",
-  "/signup",
-];
+const authRoutes = ["/login", "/signup"];
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("sb-access-token");
@@ -18,7 +11,7 @@ export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   const isProtected = protectedRoutes.some((route) =>
-    pathname.startsWith(route)
+    pathname.startsWith(route),
   );
 
   const isAuthPage = authRoutes.includes(pathname);

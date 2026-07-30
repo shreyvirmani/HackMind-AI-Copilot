@@ -33,8 +33,7 @@ export default function AIChat() {
         ...prev,
         {
           role: "assistant",
-          text:
-            "AI Chat backend will be connected next. This is the UI preview.",
+          text: "AI Chat backend will be connected next. This is the UI preview.",
         },
       ]);
     }, 700);
@@ -42,33 +41,22 @@ export default function AIChat() {
 
   return (
     <section className="rounded-3xl border border-white/10 bg-[#0d1117] p-8">
-
       <div className="mb-6 flex items-center gap-3">
-
         <Bot className="text-cyan-400" />
 
-        <h2 className="text-2xl font-bold text-white">
-          AI Copilot
-        </h2>
-
+        <h2 className="text-2xl font-bold text-white">AI Copilot</h2>
       </div>
 
       <div className="mb-6 h-[400px] space-y-4 overflow-y-auto rounded-2xl bg-black/20 p-5">
-
         {messages.map((m, i) => (
           <div
             key={i}
             className={`flex gap-3 ${
-              m.role === "assistant"
-                ? ""
-                : "justify-end"
+              m.role === "assistant" ? "" : "justify-end"
             }`}
           >
             {m.role === "assistant" && (
-              <Bot
-                size={20}
-                className="mt-1 text-cyan-400"
-              />
+              <Bot size={20} className="mt-1 text-cyan-400" />
             )}
 
             <div
@@ -82,23 +70,16 @@ export default function AIChat() {
             </div>
 
             {m.role === "user" && (
-              <User
-                size={20}
-                className="mt-1 text-white"
-              />
+              <User size={20} className="mt-1 text-white" />
             )}
           </div>
         ))}
-
       </div>
 
       <div className="flex gap-4">
-
         <input
           value={message}
-          onChange={(e) =>
-            setMessage(e.target.value)
-          }
+          onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") sendMessage();
           }}
@@ -112,9 +93,7 @@ export default function AIChat() {
         >
           <Send size={18} />
         </button>
-
       </div>
-
     </section>
   );
 }

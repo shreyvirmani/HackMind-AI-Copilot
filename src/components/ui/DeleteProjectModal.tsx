@@ -43,7 +43,6 @@ export default function DeleteProjectModal({
         "
       >
         <div className="mb-6 text-center">
-
           <div
             className="
               mx-auto
@@ -60,26 +59,18 @@ export default function DeleteProjectModal({
             <span className="text-3xl">🗑️</span>
           </div>
 
-          <h2 className="text-2xl font-bold text-white">
-            Delete Project
-          </h2>
+          <h2 className="text-2xl font-bold text-white">Delete Project</h2>
 
-          <p className="mt-4 text-zinc-400">
-            Are you sure you want to delete
-          </p>
+          <p className="mt-4 text-zinc-400">Are you sure you want to delete</p>
 
-          <p className="mt-2 font-semibold text-red-400">
-            "{projectName}"
-          </p>
+          <p className="mt-2 font-semibold text-red-400">"{projectName}"</p>
 
           <p className="mt-4 text-sm text-zinc-500">
             This action cannot be undone.
           </p>
-
         </div>
 
         <div className="flex gap-4">
-
           <button
             onClick={onCancel}
             disabled={loading}
@@ -115,9 +106,7 @@ export default function DeleteProjectModal({
           >
             {loading ? "Deleting..." : "Delete"}
           </button>
-
         </div>
-
       </div>
     </div>
   );

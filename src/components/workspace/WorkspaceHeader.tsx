@@ -22,12 +22,8 @@ export default function WorkspaceHeader({
       "
     >
       <div className="flex items-center justify-between">
-
         <div>
-
-          <p className="text-cyan-400 font-medium">
-            🚀 Generated Successfully
-          </p>
+          <p className="text-cyan-400 font-medium">🚀 Generated Successfully</p>
 
           <h1
             className="
@@ -41,11 +37,9 @@ export default function WorkspaceHeader({
           </h1>
 
           <p className="mt-3 text-zinc-400 max-w-2xl">
-            Your AI-powered project workspace is ready.
-            Explore roadmap, research, judge analysis
-            and pitch deck below.
+            Your AI-powered project workspace is ready. Explore roadmap,
+            research, judge analysis and pitch deck below.
           </p>
-
         </div>
 
         <div
@@ -59,10 +53,7 @@ export default function WorkspaceHeader({
             min-w-[170px]
           "
         >
-
-          <p className="text-sm text-zinc-400">
-            Overall Score
-          </p>
+          <p className="text-sm text-zinc-400">Overall Score</p>
 
           <h2
             className="
@@ -75,12 +66,8 @@ export default function WorkspaceHeader({
             {score}
           </h2>
 
-          <p className="text-zinc-500">
-            /100
-          </p>
-
+          <p className="text-zinc-500">/100</p>
         </div>
-
       </div>
     </section>
   );

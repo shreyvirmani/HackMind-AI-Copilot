@@ -1,4 +1,5 @@
 import { authFetch } from "@/lib/authFetch";
+import { assertOk } from "@/lib/apiError";
 
 /*
 |--------------------------------------------------------------------------
@@ -36,19 +37,15 @@ export interface StartWorkflowResponse {
 
 export async function buildProject(
   idea: string,
-  userId: string
+  userId: string,
 ): Promise<WorkflowResponse> {
-
-  const response = await authFetch(
-    "/workflow",
-    {
-      method: "POST",
-      body: JSON.stringify({
-        idea,
-        user_id: userId,
-      }),
-    }
-  );
+  const response = await authFetch("/workflow", {
+    method: "POST",
+    body: JSON.stringify({
+      idea,
+      user_id: userId,
+    }),
+  });
 
   if (!response.ok) {
     throw new Error("Failed to build project");
@@ -65,23 +62,17 @@ export async function buildProject(
 
 export async function startWorkflow(
   idea: string,
-  userId: string
+  userId: string,
 ): Promise<StartWorkflowResponse> {
+  const response = await authFetch("/workflow/start", {
+    method: "POST",
+    body: JSON.stringify({
+      idea,
+      user_id: userId,
+    }),
+  });
 
-  const response = await authFetch(
-    "/workflow/start",
-    {
-      method: "POST",
-      body: JSON.stringify({
-        idea,
-        user_id: userId,
-      }),
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to start workflow");
-  }
+  await assertOk(response, "Failed to start workflow");
 
   return response.json();
 }

@@ -13,13 +13,9 @@ export default function StatsGrid() {
       {stats.map((item) => (
         <Card key={item.title}>
           <CardContent className="p-6">
-            <p className="text-sm text-muted-foreground">
-              {item.title}
-            </p>
+            <p className="text-sm text-muted-foreground">{item.title}</p>
 
-            <h2 className="mt-2 text-4xl font-bold">
-              {item.value}
-            </h2>
+            <h2 className="mt-2 text-4xl font-bold">{item.value}</h2>
           </CardContent>
         </Card>
       ))}

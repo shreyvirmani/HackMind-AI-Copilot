@@ -9,15 +9,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-
 interface QuickTemplatesProps {
   onSelectTemplate: (prompt: string) => void;
 }
 
-
-
 const templates = [
-
   {
     title: "AI Startup",
     description:
@@ -27,7 +23,6 @@ const templates = [
     prompt:
       "Build an AI startup that solves a real-world problem with a scalable business model, technical roadmap and market strategy.",
   },
-
 
   {
     title: "Hackathon Winner",
@@ -39,7 +34,6 @@ const templates = [
       "Generate a winning hackathon project idea with innovation, implementation roadmap, technical architecture and impact analysis.",
   },
 
-
   {
     title: "AI SaaS",
     description:
@@ -49,7 +43,6 @@ const templates = [
     prompt:
       "Build an AI SaaS application including authentication, dashboard, scalable backend architecture and AI features.",
   },
-
 
   {
     title: "Mobile App",
@@ -61,7 +54,6 @@ const templates = [
       "Create an AI-powered mobile application with frontend, backend architecture, APIs and deployment strategy.",
   },
 
-
   {
     title: "Marketplace",
     description:
@@ -72,70 +64,37 @@ const templates = [
       "Build an AI marketplace platform connecting buyers and sellers with intelligent recommendations.",
   },
 
-
   {
     title: "Custom Idea",
     description:
       "Start with your own idea and let HackMind Copilot transform it into a complete project plan.",
     icon: FileText,
     tag: "Custom",
-    prompt:
-      "",
+    prompt: "",
   },
-
 ];
-
-
-
-
 
 export default function QuickTemplates({
   onSelectTemplate,
 }: QuickTemplatesProps) {
-
-
-
-  function handleTemplateClick(
-    template: (typeof templates)[number]
-  ) {
-
+  function handleTemplateClick(template: (typeof templates)[number]) {
     onSelectTemplate(template.prompt);
 
-
     setTimeout(() => {
-
-      const composer =
-        document.getElementById(
-          "prompt-composer"
-        );
-
+      const composer = document.getElementById("prompt-composer");
 
       if (composer) {
-
         composer.scrollIntoView({
-
           behavior: "smooth",
 
           block: "start",
-
         });
-
       }
-
-
     }, 100);
-
   }
 
-
-
-
-
   return (
-
     <section className="space-y-5">
-
-
       {/* Header */}
 
       <div
@@ -145,9 +104,7 @@ export default function QuickTemplates({
           justify-between
         "
       >
-
         <div>
-
           <h2
             className="
               text-xl
@@ -155,11 +112,8 @@ export default function QuickTemplates({
               text-white
             "
           >
-
             Start Faster
-
           </h2>
-
 
           <p
             className="
@@ -167,23 +121,11 @@ export default function QuickTemplates({
               text-zinc-500
             "
           >
-
-            Choose a project direction and let HackMind Copilot
-            generate the roadmap, research, architecture and execution plan.
-
+            Choose a project direction and let HackMind Copilot generate the
+            roadmap, research, architecture and execution plan.
           </p>
-
-
         </div>
-
-
       </div>
-
-
-
-
-
-
 
       {/* Cards */}
 
@@ -195,24 +137,16 @@ export default function QuickTemplates({
           xl:grid-cols-3
         "
       >
+        {templates.map((template) => {
+          const Icon = template.icon;
 
-        {
-          templates.map((template)=>{
+          return (
+            <button
+              key={template.title}
 
-            const Icon = template.icon;
+              onClick={() => handleTemplateClick(template)}
 
-
-            return (
-
-              <button
-
-                key={template.title}
-
-                onClick={() =>
-                  handleTemplateClick(template)
-                }
-
-                className="
+              className="
                   group
                   text-left
                   rounded-3xl
@@ -227,20 +161,16 @@ export default function QuickTemplates({
                   hover:bg-white/[0.06]
                   hover:shadow-[0_0_40px_rgba(59,130,246,0.15)]
                 "
-
-              >
-
-
-                <div
-                  className="
+            >
+              <div
+                className="
                     flex
                     items-start
                     justify-between
                   "
-                >
-
-                  <div
-                    className="
+              >
+                <div
+                  className="
                       flex
                       h-12
                       w-12
@@ -253,20 +183,12 @@ export default function QuickTemplates({
                       transition-transform
                       group-hover:scale-110
                     "
-                  >
+                >
+                  <Icon size={24} className="text-blue-400" />
+                </div>
 
-                    <Icon
-                      size={24}
-                      className="text-blue-400"
-                    />
-
-                  </div>
-
-
-
-
-                  <span
-                    className="
+                <span
+                  className="
                       rounded-full
                       bg-white/5
                       px-3
@@ -274,57 +196,36 @@ export default function QuickTemplates({
                       text-xs
                       text-zinc-400
                     "
-                  >
+                >
+                  {template.tag}
+                </span>
+              </div>
 
-                    {template.tag}
-
-                  </span>
-
-
-                </div>
-
-
-
-
-
-                <h3
-                  className="
+              <h3
+                className="
                     mt-5
                     font-semibold
                     text-white
                     transition
                     group-hover:text-blue-400
                   "
-                >
+              >
+                {template.title}
+              </h3>
 
-                  {template.title}
-
-                </h3>
-
-
-
-
-
-                <p
-                  className="
+              <p
+                className="
                     mt-2
                     text-sm
                     leading-relaxed
                     text-zinc-500
                   "
-                >
+              >
+                {template.description}
+              </p>
 
-                  {template.description}
-
-                </p>
-
-
-
-
-
-
-                <div
-                  className="
+              <div
+                className="
                     mt-5
                     flex
                     items-center
@@ -337,28 +238,13 @@ export default function QuickTemplates({
                     group-hover:translate-x-1
                     group-hover:opacity-100
                   "
-                >
-
-                  Use Template →
-
-                </div>
-
-
-
-              </button>
-
-            );
-
-          })
-
-        }
-
-
+              >
+                Use Template →
+              </div>
+            </button>
+          );
+        })}
       </div>
-
-
     </section>
-
   );
-
 }

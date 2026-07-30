@@ -1,10 +1,4 @@
-import {
-  Clock3,
-  Sparkles,
-  ArrowUpRight,
-  ExternalLink,
-} from "lucide-react";
-
+import { Clock3, Sparkles, ArrowUpRight, ExternalLink } from "lucide-react";
 
 const projects = [
   {
@@ -14,25 +8,16 @@ const projects = [
     status: "Completed",
     progress: 100,
     agents: "Architecture + Research",
-    stack: [
-      "React",
-      "Node.js",
-      "AI",
-    ],
+    stack: ["React", "Node.js", "AI"],
   },
 
   {
     name: "AI Resume Analyzer",
-    description:
-      "AI-powered resume analysis and ATS optimization platform.",
+    description: "AI-powered resume analysis and ATS optimization platform.",
     status: "Active",
     progress: 75,
     agents: "NLP Agent + Builder Agent",
-    stack: [
-      "Python",
-      "Gemini",
-      "Streamlit",
-    ],
+    stack: ["Python", "Gemini", "Streamlit"],
   },
 
   {
@@ -42,27 +27,16 @@ const projects = [
     status: "Deployed",
     progress: 100,
     agents: "Research + AI Agent",
-    stack: [
-      "LangChain",
-      "FAISS",
-      "LLM",
-    ],
+    stack: ["LangChain", "FAISS", "LLM"],
   },
 ];
 
-
 export default function RecentProjects() {
-
-
   return (
-
     <section className="space-y-5">
-
-
       {/* Header */}
 
       <div>
-
         <h2
           className="
             text-xl
@@ -73,7 +47,6 @@ export default function RecentProjects() {
           Recent Projects
         </h2>
 
-
         <p
           className="
             text-sm
@@ -82,11 +55,7 @@ export default function RecentProjects() {
         >
           Your AI-powered development workspace
         </p>
-
       </div>
-
-
-
 
       {/* Project Cards */}
 
@@ -97,12 +66,8 @@ export default function RecentProjects() {
           lg:grid-cols-3
         "
       >
-
-        {projects.map((project)=>{
-
-
+        {projects.map((project) => {
           return (
-
             <div
               key={project.name}
               className="
@@ -118,9 +83,6 @@ export default function RecentProjects() {
                 hover:border-purple-500/30
               "
             >
-
-
-
               {/* Top */}
 
               <div
@@ -130,7 +92,6 @@ export default function RecentProjects() {
                   justify-between
                 "
               >
-
                 <div
                   className="
                     flex
@@ -144,17 +105,13 @@ export default function RecentProjects() {
                     to-blue-500/20
                   "
                 >
-
                   <Sparkles
                     size={22}
                     className="
                       text-purple-400
                     "
                   />
-
                 </div>
-
-
 
                 <button
                   className="
@@ -166,17 +123,9 @@ export default function RecentProjects() {
                     hover:text-white
                   "
                 >
-
-                  <ArrowUpRight size={18}/>
-
+                  <ArrowUpRight size={18} />
                 </button>
-
-
               </div>
-
-
-
-
 
               {/* Title */}
 
@@ -190,7 +139,6 @@ export default function RecentProjects() {
                 {project.name}
               </h3>
 
-
               <p
                 className="
                   mt-2
@@ -202,10 +150,6 @@ export default function RecentProjects() {
                 {project.description}
               </p>
 
-
-
-
-
               {/* Progress */}
 
               <div
@@ -213,7 +157,6 @@ export default function RecentProjects() {
                   mt-5
                 "
               >
-
                 <div
                   className="
                     mb-2
@@ -222,7 +165,6 @@ export default function RecentProjects() {
                     text-xs
                   "
                 >
-
                   <span
                     className="
                       text-zinc-400
@@ -231,7 +173,6 @@ export default function RecentProjects() {
                     Progress
                   </span>
 
-
                   <span
                     className="
                       text-white
@@ -239,11 +180,7 @@ export default function RecentProjects() {
                   >
                     {project.progress}%
                   </span>
-
-
                 </div>
-
-
 
                 <div
                   className="
@@ -253,10 +190,9 @@ export default function RecentProjects() {
                     bg-white/10
                   "
                 >
-
                   <div
                     style={{
-                      width:`${project.progress}%`
+                      width: `${project.progress}%`,
                     }}
                     className="
                       h-full
@@ -266,16 +202,8 @@ export default function RecentProjects() {
                       to-purple-500
                     "
                   />
-
                 </div>
-
-
               </div>
-
-
-
-
-
 
               {/* Agent */}
 
@@ -289,17 +217,10 @@ export default function RecentProjects() {
                   text-zinc-400
                 "
               >
-
-                <Sparkles size={14}/>
+                <Sparkles size={14} />
 
                 {project.agents}
-
               </div>
-
-
-
-
-
 
               {/* Stack */}
 
@@ -311,9 +232,7 @@ export default function RecentProjects() {
                   gap-2
                 "
               >
-
-                {project.stack.map((tech)=>(
-
+                {project.stack.map((tech) => (
                   <span
                     key={tech}
                     className="
@@ -325,17 +244,10 @@ export default function RecentProjects() {
                       text-zinc-400
                     "
                   >
-
                     {tech}
-
                   </span>
-
                 ))}
-
               </div>
-
-
-
 
               {/* Footer */}
 
@@ -349,35 +261,19 @@ export default function RecentProjects() {
                   text-zinc-500
                 "
               >
-
-                <Clock3 size={14}/>
-
+                <Clock3 size={14} />
                 Updated recently
-
-
                 <ExternalLink
                   size={14}
                   className="
                     ml-auto
                   "
                 />
-
-
               </div>
-
-
             </div>
-
           );
-
-
         })}
-
-
       </div>
-
-
     </section>
-
   );
 }

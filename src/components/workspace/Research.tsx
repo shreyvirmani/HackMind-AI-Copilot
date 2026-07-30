@@ -13,9 +13,7 @@ export default function Research({ research }: Props) {
         p-8
       "
     >
-      <h2 className="text-3xl font-bold text-white mb-8">
-        🔍 Market Research
-      </h2>
+      <h2 className="text-3xl font-bold text-white mb-8">🔍 Market Research</h2>
 
       {/* Competitors */}
 
@@ -25,9 +23,7 @@ export default function Research({ research }: Props) {
         </h3>
 
         <div className="grid gap-6 lg:grid-cols-3">
-
           {research.competitors.map((item: any, index: number) => (
-
             <div
               key={index}
               className="
@@ -38,32 +34,23 @@ export default function Research({ research }: Props) {
                 p-6
               "
             >
-              <h4 className="text-lg font-bold text-white mb-3">
-                {item.name}
-              </h4>
+              <h4 className="text-lg font-bold text-white mb-3">{item.name}</h4>
 
-              <p className="text-zinc-400 leading-7">
-                {item.description}
-              </p>
+              <p className="text-zinc-400 leading-7">{item.description}</p>
             </div>
-
           ))}
-
         </div>
       </div>
 
       {/* APIs */}
 
       <div>
-
         <h3 className="text-xl font-semibold text-emerald-400 mb-5">
           Recommended APIs
         </h3>
 
         <div className="grid gap-5 lg:grid-cols-2">
-
           {research.recommended_apis.map((api: any, index: number) => (
-
             <div
               key={index}
               className="
@@ -74,21 +61,13 @@ export default function Research({ research }: Props) {
                 p-6
               "
             >
-              <h4 className="text-lg font-bold text-white mb-3">
-                {api.name}
-              </h4>
+              <h4 className="text-lg font-bold text-white mb-3">{api.name}</h4>
 
-              <p className="text-zinc-400">
-                {api.purpose}
-              </p>
+              <p className="text-zinc-400">{api.purpose}</p>
             </div>
-
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }

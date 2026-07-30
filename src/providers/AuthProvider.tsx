@@ -7,14 +7,19 @@ import {
   useState,
 } from "react";
 
-import { User } from "@supabase/supabase-js";
+import {
+  User,
+  Session,
+} from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase/client";
+
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
 }
+
 
 const AuthContext =
   createContext<AuthContextType>({
@@ -22,46 +27,154 @@ const AuthContext =
     loading: true,
   });
 
+
+
 export function AuthProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
+
+
   const [user, setUser] =
     useState<User | null>(null);
+
 
   const [loading, setLoading] =
     useState(true);
 
+
+
+
+
   useEffect(() => {
 
-    supabase.auth
-      .getUser()
-      .then(({ data }) => {
+    let mounted = true;
 
-        setUser(data.user);
 
-        setLoading(false);
 
-      });
+    async function initialize() {
 
-    const {
-      data: listener,
-    } = supabase.auth.onAuthStateChange(
-      (_, session) => {
+      try {
 
-        setUser(session?.user ?? null);
+
+        /*
+          getSession reads local storage.
+          Supabase automatically refreshes
+          expired tokens internally.
+        */
+
+        const {
+          data: {
+            session,
+          },
+          error,
+        } =
+          await supabase.auth.getSession();
+
+
+
+        if (!mounted) return;
+
+
+
+        if (error) {
+
+          console.error(
+            "Session loading failed:",
+            error
+          );
+
+          setUser(null);
+
+        } else {
+
+          setUser(
+            session?.user ?? null
+          );
+
+        }
+
+
+
+      } catch(error) {
+
+
+        console.error(
+          "Auth initialization failed:",
+          error
+        );
+
+
+        if (mounted) {
+          setUser(null);
+        }
+
+
+      } finally {
+
+
+        if (mounted) {
+          setLoading(false);
+        }
+
 
       }
-    );
+
+    }
+
+
+
+
+    initialize();
+
+
+
+
+
+    const {
+      data: {
+        subscription,
+      },
+    } =
+      supabase.auth.onAuthStateChange(
+        async (
+          event,
+          session: Session | null
+        ) => {
+
+
+          if (!mounted) return;
+
+
+
+          setUser(
+            session?.user ?? null
+          );
+
+
+        }
+      );
+
+
+
+
 
     return () => {
 
-      listener.subscription.unsubscribe();
+      mounted = false;
+
+      subscription.unsubscribe();
 
     };
 
+
   }, []);
+
+
+
+
+
 
   return (
 
@@ -77,7 +190,12 @@ export function AuthProvider({
     </AuthContext.Provider>
 
   );
+
 }
+
+
+
+
 
 export const useAuth = () =>
   useContext(AuthContext);

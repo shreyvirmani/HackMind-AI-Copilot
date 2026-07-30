@@ -1,15 +1,12 @@
 import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 
-
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-
   return (
-
     <div
       className="
         min-h-screen
@@ -17,9 +14,6 @@ export default function DashboardLayout({
         text-white
       "
     >
-
-
-
       {/* Background Effects */}
 
       <div
@@ -31,8 +25,6 @@ export default function DashboardLayout({
           overflow-hidden
         "
       >
-
-
         {/* Blue Glow */}
 
         <div
@@ -47,8 +39,6 @@ export default function DashboardLayout({
             blur-[140px]
           "
         />
-
-
 
         {/* Purple Glow */}
 
@@ -65,8 +55,6 @@ export default function DashboardLayout({
           "
         />
 
-
-
         {/* Cyan Glow */}
 
         <div
@@ -81,24 +69,11 @@ export default function DashboardLayout({
             blur-[120px]
           "
         />
-
-
       </div>
-
-
-
-
-
 
       {/* Sidebar */}
 
       <Sidebar />
-
-
-
-
-
-
 
       {/* Main Application Area */}
 
@@ -108,17 +83,9 @@ export default function DashboardLayout({
           lg:pl-72
         "
       >
-
-
-
         {/* Top Navbar */}
 
         <Navbar />
-
-
-
-
-
 
         {/* Page Content */}
 
@@ -133,19 +100,9 @@ export default function DashboardLayout({
             lg:px-10
           "
         >
-
           {children}
-
         </section>
-
-
-
       </main>
-
-
-
     </div>
-
   );
-
 }

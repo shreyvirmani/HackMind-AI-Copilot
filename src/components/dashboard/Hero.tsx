@@ -1,46 +1,24 @@
 "use client";
 
-import {
-  Sparkles,
-  ArrowRight,
-  BrainCircuit,
-  Zap,
-} from "lucide-react";
+import { Sparkles, ArrowRight, BrainCircuit, Zap } from "lucide-react";
 
 import { useRouter } from "next/navigation";
 
-
 export default function Hero() {
-
   const router = useRouter();
 
-
-
   function scrollToBuilder() {
-
-    const builder =
-      document.getElementById(
-        "prompt-composer"
-      );
-
+    const builder = document.getElementById("prompt-composer");
 
     if (builder) {
-
       builder.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-
     }
-
   }
 
-
-
-
-
   return (
-
     <section
       className="
         relative
@@ -53,8 +31,6 @@ export default function Hero() {
         lg:p-12
       "
     >
-
-
       <div
         className="
           absolute
@@ -68,18 +44,12 @@ export default function Hero() {
         "
       />
 
-
-
-
       <div
         className="
           relative
           max-w-4xl
         "
       >
-
-
-
         <div
           className="
             mb-6
@@ -96,16 +66,9 @@ export default function Hero() {
             text-cyan-300
           "
         >
-
-          <Sparkles size={16}/>
-
+          <Sparkles size={16} />
           HackMind AI Copilot v1.0
-
         </div>
-
-
-
-
 
         <h1
           className="
@@ -117,10 +80,8 @@ export default function Hero() {
             lg:text-6xl
           "
         >
-
           Turn ideas into
           <br />
-
           <span
             className="
               bg-gradient-to-r
@@ -131,17 +92,9 @@ export default function Hero() {
               text-transparent
             "
           >
-
             winning projects with AI.
-
           </span>
-
-
         </h1>
-
-
-
-
 
         <p
           className="
@@ -152,18 +105,10 @@ export default function Hero() {
             text-zinc-400
           "
         >
-
-          Your AI hackathon teammate that helps you
-          brainstorm ideas, research solutions,
-          design architecture, evaluate concepts,
-          and create submission-ready projects faster.
-
+          Your AI hackathon teammate that helps you brainstorm ideas, research
+          solutions, design architecture, evaluate concepts, and create
+          submission-ready projects faster.
         </p>
-
-
-
-
-
 
         {/* Actions */}
 
@@ -175,9 +120,6 @@ export default function Hero() {
             gap-4
           "
         >
-
-
-
           <button
             onClick={scrollToBuilder}
             className="
@@ -199,10 +141,7 @@ export default function Hero() {
               hover:scale-105
             "
           >
-
             Start Building
-
-
             <ArrowRight
               size={18}
               className="
@@ -210,15 +149,7 @@ export default function Hero() {
                 group-hover:translate-x-1
               "
             />
-
-
           </button>
-
-
-
-
-
-
 
           <button
             onClick={() => router.push("/copilot")}
@@ -238,22 +169,10 @@ export default function Hero() {
               hover:bg-white/10
             "
           >
-
-            <BrainCircuit size={18}/>
-
+            <BrainCircuit size={18} />
             Explore Agents
-
           </button>
-
-
-
         </div>
-
-
-
-
-
-
 
         {/* Stats */}
 
@@ -266,36 +185,28 @@ export default function Hero() {
             sm:grid-cols-3
           "
         >
-
-
           {[
-
             {
               icon: BrainCircuit,
-              title:"4 AI Agents",
-              desc:"Plan, research, judge & pitch",
+              title: "4 AI Agents",
+              desc: "Plan, research, judge & pitch",
             },
 
             {
               icon: Zap,
-              title:"Idea to Execution",
-              desc:"From concept to roadmap",
+              title: "Idea to Execution",
+              desc: "From concept to roadmap",
             },
 
             {
               icon: Sparkles,
-              title:"Gemini Powered",
-              desc:"Advanced AI workflows",
+              title: "Gemini Powered",
+              desc: "Advanced AI workflows",
             },
-
-          ].map((item)=>{
-
-
-            const Icon=item.icon;
-
+          ].map((item) => {
+            const Icon = item.icon;
 
             return (
-
               <div
                 key={item.title}
                 className="
@@ -306,12 +217,7 @@ export default function Hero() {
                   p-4
                 "
               >
-
-                <Icon
-                  size={22}
-                  className="text-cyan-400"
-                />
-
+                <Icon size={22} className="text-cyan-400" />
 
                 <h3
                   className="
@@ -320,11 +226,8 @@ export default function Hero() {
                     text-white
                   "
                 >
-
                   {item.title}
-
                 </h3>
-
 
                 <p
                   className="
@@ -332,29 +235,13 @@ export default function Hero() {
                     text-zinc-500
                   "
                 >
-
                   {item.desc}
-
                 </p>
-
-
               </div>
-
             );
-
-
           })}
-
-
         </div>
-
-
-
       </div>
-
-
     </section>
-
   );
-
 }

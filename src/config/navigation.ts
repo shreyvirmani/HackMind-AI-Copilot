@@ -17,11 +17,6 @@ export const navigation = [
     icon: "BookOpen",
   },
 
-  {
-    title: "Projects",
-    href: "/projects",
-    icon: "FolderKanban",
-  },
 
   {
     title: "Idea Generator",

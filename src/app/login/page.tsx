@@ -7,9 +7,7 @@ import Link from "next/link";
 import { signIn } from "@/lib/supabase/auth";
 import { toast } from "sonner";
 
-
 export default function LoginPage() {
-
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -17,110 +15,55 @@ export default function LoginPage() {
 
   const [loading, setLoading] = useState(false);
 
-
-
-  async function handleLogin(
-    e: React.FormEvent
-  ) {
-
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
 
-
     try {
-
       setLoading(true);
 
-
-      const { error } = await signIn(
-        email,
-        password
-      );
-
+      const { error } = await signIn(email, password);
 
       if (error) {
         throw error;
       }
 
+      toast.success("Welcome back!");
 
-      toast.success(
-        "Welcome back!"
-      );
-
-
-      router.replace(
-        "/dashboard"
-      );
-
-
+      router.replace("/dashboard");
     } catch (err: any) {
-
-
-      toast.error(
-        err.message || "Login failed."
-      );
-
-
+      toast.error(err.message || "Login failed.");
     } finally {
-
-
       setLoading(false);
-
     }
-
   }
 
-
-
-
   return (
-
     <main className="flex min-h-screen items-center justify-center bg-[#07090f] px-6">
-
-
       <form
         onSubmit={handleLogin}
         className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0d1117] p-8"
       >
+        <h1 className="mb-2 text-3xl font-bold text-white">Welcome Back</h1>
 
-
-        <h1 className="mb-2 text-3xl font-bold text-white">
-          Welcome Back
-        </h1>
-
-
-
-        <p className="mb-8 text-zinc-400">
-          Login to HackMind AI Copilot
-        </p>
-
-
-
+        <p className="mb-8 text-zinc-400">Login to HackMind AI Copilot</p>
 
         <input
           type="email"
           placeholder="Email"
           required
           value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
+          onChange={(e) => setEmail(e.target.value)}
           className="mb-4 w-full rounded-xl border border-white/10 bg-black/30 p-4 text-white outline-none"
         />
-
-
 
         <input
           type="password"
           placeholder="Password"
           required
           value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
+          onChange={(e) => setPassword(e.target.value)}
           className="mb-6 w-full rounded-xl border border-white/10 bg-black/30 p-4 text-white outline-none"
         />
-
-
 
         <button
           disabled={loading}
@@ -136,38 +79,16 @@ export default function LoginPage() {
             disabled:opacity-50
           "
         >
-
-          {
-            loading
-              ? "Signing In..."
-              : "Login"
-          }
-
+          {loading ? "Signing In..." : "Login"}
         </button>
 
-
-
-
         <p className="mt-6 text-center text-zinc-500">
-
           Don't have an account?{" "}
-
-
-          <Link
-            href="/signup"
-            className="text-cyan-400 hover:text-cyan-300"
-          >
+          <Link href="/signup" className="text-cyan-400 hover:text-cyan-300">
             Sign Up
           </Link>
-
-
         </p>
-
-
       </form>
-
-
     </main>
-
   );
 }

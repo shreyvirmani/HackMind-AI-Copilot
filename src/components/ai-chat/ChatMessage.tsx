@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Bot,
-  User,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Bot, User, Copy, Check } from "lucide-react";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -14,12 +9,10 @@ import rehypeHighlight from "rehype-highlight";
 
 import "highlight.js/styles/github-dark.css";
 
-
 interface Suggestion {
   section: string;
   updated_data: Record<string, any>;
 }
-
 
 interface ChatMessageProps {
   role: "user" | "assistant";
@@ -27,12 +20,8 @@ interface ChatMessageProps {
 
   suggestion?: Suggestion;
 
-  onApplySuggestion?: (
-    suggestion: Suggestion
-  ) => void;
+  onApplySuggestion?: (suggestion: Suggestion) => void;
 }
-
-
 
 export default function ChatMessage({
   role,
@@ -40,65 +29,40 @@ export default function ChatMessage({
   suggestion,
   onApplySuggestion,
 }: ChatMessageProps) {
-
-
   const isUser = role === "user";
 
   const [copied, setCopied] = useState(false);
 
-
-
   async function copyMessage() {
-
     if (typeof content !== "string") return;
 
-
     try {
-
       await navigator.clipboard.writeText(content);
 
       setCopied(true);
 
-
       setTimeout(() => {
         setCopied(false);
       }, 1800);
-
-
     } catch (err) {
-
       console.error(err);
-
     }
   }
 
-
-
   const renderContent = () => {
-
-
     if (typeof content !== "string") {
-
       return content;
-
     }
 
-
-
     return (
-
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
 
         components={{
-
           h1: ({ children }) => (
-            <h1 className="mb-4 text-3xl font-bold text-white">
-              {children}
-            </h1>
+            <h1 className="mb-4 text-3xl font-bold text-white">{children}</h1>
           ),
-
 
           h2: ({ children }) => (
             <h2 className="mb-3 mt-6 text-2xl font-semibold text-white">
@@ -106,41 +70,23 @@ export default function ChatMessage({
             </h2>
           ),
 
-
           h3: ({ children }) => (
             <h3 className="mb-3 mt-5 text-xl font-semibold text-cyan-300">
               {children}
             </h3>
           ),
 
-
-          p: ({ children }) => (
-            <p className="mb-4 leading-8">
-              {children}
-            </p>
-          ),
-
+          p: ({ children }) => <p className="mb-4 leading-8">{children}</p>,
 
           ul: ({ children }) => (
-            <ul className="mb-4 ml-6 list-disc space-y-2">
-              {children}
-            </ul>
+            <ul className="mb-4 ml-6 list-disc space-y-2">{children}</ul>
           ),
-
 
           ol: ({ children }) => (
-            <ol className="mb-4 ml-6 list-decimal space-y-2">
-              {children}
-            </ol>
+            <ol className="mb-4 ml-6 list-decimal space-y-2">{children}</ol>
           ),
 
-
-          li: ({ children }) => (
-            <li>
-              {children}
-            </li>
-          ),
-
+          li: ({ children }) => <li>{children}</li>,
 
           blockquote: ({ children }) => (
             <blockquote className="my-4 border-l-4 border-cyan-500 pl-4 italic text-zinc-400">
@@ -148,34 +94,17 @@ export default function ChatMessage({
             </blockquote>
           ),
 
-
           a: ({ href, children }) => (
-            <a
-              href={href}
-              target="_blank"
-              className="text-cyan-400 underline"
-            >
+            <a href={href} target="_blank" className="text-cyan-400 underline">
               {children}
             </a>
           ),
 
-
-
           code(props) {
-
-            const {
-              inline,
-              className,
-              children,
-              ...rest
-            } = props as any;
-
-
+            const { inline, className, children, ...rest } = props as any;
 
             if (inline) {
-
               return (
-
                 <code
                   className="
                     rounded-lg
@@ -189,110 +118,55 @@ export default function ChatMessage({
                 >
                   {children}
                 </code>
-
               );
-
             }
 
-
-
             return (
-
               <div className="my-5 overflow-hidden rounded-2xl border border-white/10">
-
                 <pre className="overflow-x-auto bg-[#0d1117] p-5">
-
-                  <code
-                    className={className}
-                    {...rest}
-                  >
+                  <code className={className} {...rest}>
                     {children}
                   </code>
-
                 </pre>
-
               </div>
-
             );
           },
 
-
-
           table: ({ children }) => (
-
             <div className="my-5 overflow-x-auto">
-
               <table className="min-w-full border border-white/10">
-
                 {children}
-
               </table>
-
             </div>
-
           ),
-
 
           thead: ({ children }) => (
-
-            <thead className="bg-white/10">
-
-              {children}
-
-            </thead>
-
+            <thead className="bg-white/10">{children}</thead>
           ),
-
 
           th: ({ children }) => (
-
             <th className="border border-white/10 px-4 py-3 text-left font-semibold">
-
               {children}
-
             </th>
-
           ),
-
 
           td: ({ children }) => (
-
-            <td className="border border-white/10 px-4 py-3">
-
-              {children}
-
-            </td>
-
+            <td className="border border-white/10 px-4 py-3">{children}</td>
           ),
-
         }}
-
       >
-
         {content}
-
       </ReactMarkdown>
-
     );
-
   };
 
-
-
   return (
-
     <div
       className={`flex w-full gap-4 ${
-        isUser
-          ? "justify-end"
-          : "justify-start"
+        isUser ? "justify-end" : "justify-start"
       }`}
     >
-
-
-
       {!isUser && (
-
         <div
           className="
             flex
@@ -308,38 +182,18 @@ export default function ChatMessage({
             shadow-lg
           "
         >
-
-          <Bot
-            size={21}
-            className="text-white"
-          />
-
+          <Bot size={21} className="text-white" />
         </div>
-
       )}
 
-
-
-
       <div className="group max-w-[82%]">
-
-
         <div
           className={`mb-2 text-xs font-semibold tracking-wide ${
-            isUser
-              ? "text-right text-cyan-300"
-              : "text-zinc-500"
+            isUser ? "text-right text-cyan-300" : "text-zinc-500"
           }`}
         >
-
-          {isUser
-            ? "You"
-            : "HackMind AI Copilot"}
-
+          {isUser ? "You" : "HackMind AI Copilot"}
         </div>
-
-
-
 
         <div
           className={`
@@ -372,35 +226,32 @@ export default function ChatMessage({
             }
           `}
         >
-
-
           {renderContent()}
 
-
-
           {suggestion && onApplySuggestion && (
-
             <div className="mt-5 space-y-4">
-
-              <div className="
+              <div
+                className="
                 rounded-xl
                 border
                 border-cyan-500/20
                 bg-black/20
                 p-4
-              ">
-
-                <p className="
+              "
+              >
+                <p
+                  className="
                   mb-3
                   text-sm
                   font-semibold
                   text-cyan-300
-                ">
+                "
+                >
                   Suggested Changes
                 </p>
 
-
-                <pre className="
+                <pre
+                  className="
                   max-h-72
                   overflow-auto
                   rounded-lg
@@ -408,24 +259,14 @@ export default function ChatMessage({
                   p-3
                   text-xs
                   text-zinc-300
-                ">
-                  {JSON.stringify(
-                    suggestion.updated_data,
-                    null,
-                    2
-                  )}
+                "
+                >
+                  {JSON.stringify(suggestion.updated_data, null, 2)}
                 </pre>
-
-
               </div>
 
-
               <button
-                onClick={() =>
-                  onApplySuggestion(
-                    suggestion
-                  )
-                }
+                onClick={() => onApplySuggestion(suggestion)}
 
                 className="
                   rounded-xl
@@ -441,22 +282,12 @@ export default function ChatMessage({
                   hover:bg-cyan-500/20
                 "
               >
-
                 ✨ Apply AI Suggestion
-
               </button>
-
-
             </div>
-
           )}
 
-
-
-
-          {!isUser &&
-            typeof content === "string" && (
-
+          {!isUser && typeof content === "string" && (
             <button
               onClick={copyMessage}
 
@@ -474,37 +305,17 @@ export default function ChatMessage({
                 group-hover:opacity-100
               "
             >
-
               {copied ? (
-
-                <Check
-                  size={16}
-                  className="text-green-400"
-                />
-
+                <Check size={16} className="text-green-400" />
               ) : (
-
-                <Copy
-                  size={16}
-                />
-
+                <Copy size={16} />
               )}
-
             </button>
-
           )}
-
-
         </div>
-
       </div>
 
-
-
-
-
       {isUser && (
-
         <div
           className="
             flex
@@ -519,19 +330,9 @@ export default function ChatMessage({
             bg-[#1f2937]
           "
         >
-
-          <User
-            size={20}
-            className="text-white"
-          />
-
+          <User size={20} className="text-white" />
         </div>
-
       )}
-
-
     </div>
-
   );
-
 }

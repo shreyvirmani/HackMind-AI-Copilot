@@ -48,12 +48,8 @@ const features = [
 
 export default function Features() {
   return (
-    <section
-      id="features"
-      className="mx-auto max-w-7xl px-6 py-32"
-    >
+    <section id="features" className="mx-auto max-w-7xl px-6 py-32">
       <div className="text-center">
-
         <p className="font-semibold uppercase tracking-[0.3em] text-cyan-400">
           Features
         </p>
@@ -63,21 +59,17 @@ export default function Features() {
         </h2>
 
         <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-zinc-400">
-          HackMind AI combines multiple specialized AI agents into one
-          seamless workflow that helps you build better hackathon,
-          startup and AI projects.
+          HackMind AI combines multiple specialized AI agents into one seamless
+          workflow that helps you build better hackathon, startup and AI
+          projects.
         </p>
-
       </div>
 
       <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-
         {features.map((feature) => {
-
           const Icon = feature.icon;
 
           return (
-
             <div
               key={feature.title}
               className="
@@ -94,8 +86,8 @@ export default function Features() {
                 hover:bg-white/[0.05]
               "
             >
-
-              <div className="
+              <div
+                className="
                   mb-6
                   flex
                   h-16
@@ -108,26 +100,19 @@ export default function Features() {
                   to-blue-600
                   transition
                   group-hover:scale-110
-              ">
-
+              "
+              >
                 <Icon className="text-white" size={28} />
-
               </div>
 
-              <h3 className="text-2xl font-bold text-white">
-                {feature.title}
-              </h3>
+              <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
 
               <p className="mt-4 leading-7 text-zinc-400">
                 {feature.description}
               </p>
-
             </div>
-
           );
-
         })}
-
       </div>
     </section>
   );

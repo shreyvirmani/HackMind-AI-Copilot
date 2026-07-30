@@ -2,10 +2,7 @@ import Link from "next/link";
 
 export default function Logo() {
   return (
-    <Link
-      href="/dashboard"
-      className="flex items-center gap-3 group"
-    >
+    <Link href="/dashboard" className="flex items-center gap-3 group">
       <div
         className="
         flex h-10 w-10 items-center justify-center
@@ -16,9 +13,7 @@ export default function Logo() {
         group-hover:scale-105
         "
       >
-        <span className="text-xl font-black text-white">
-          H
-        </span>
+        <span className="text-xl font-black text-white">H</span>
       </div>
 
       <div className="flex flex-col">
@@ -26,9 +21,7 @@ export default function Logo() {
           HackMind AI
         </h1>
 
-        <span className="text-xs text-zinc-400">
-          AI Hackathon Copilot
-        </span>
+        <span className="text-xs text-zinc-400">AI Hackathon Copilot</span>
       </div>
     </Link>
   );

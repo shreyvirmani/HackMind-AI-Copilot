@@ -61,9 +61,7 @@ export default function ResourcesPage() {
           Knowledge Base
         </span>
 
-        <h1 className="mt-5 text-5xl font-bold text-white">
-          Resources
-        </h1>
+        <h1 className="mt-5 text-5xl font-bold text-white">Resources</h1>
 
         <p className="mt-4 max-w-3xl text-lg text-zinc-400">
           Everything you need to build, validate and launch winning hackathon
@@ -91,9 +89,7 @@ export default function ResourcesPage() {
                 {item.title}
               </h2>
 
-              <p className="mt-3 leading-7 text-zinc-400">
-                {item.description}
-              </p>
+              <p className="mt-3 leading-7 text-zinc-400">{item.description}</p>
 
               <div className="mt-8 flex items-center gap-2 text-blue-400 transition group-hover:gap-3">
                 Explore

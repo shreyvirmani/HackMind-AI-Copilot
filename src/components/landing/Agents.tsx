@@ -1,9 +1,4 @@
-import {
-  BrainCircuit,
-  Search,
-  Scale,
-  Presentation,
-} from "lucide-react";
+import { BrainCircuit, Search, Scale, Presentation } from "lucide-react";
 
 const agents = [
   {
@@ -43,23 +38,14 @@ const agents = [
     icon: Presentation,
     title: "Pitch Agent",
     color: "from-emerald-500 to-cyan-500",
-    items: [
-      "Pitch Deck",
-      "Revenue Model",
-      "Go-To-Market",
-      "Investor Story",
-    ],
+    items: ["Pitch Deck", "Revenue Model", "Go-To-Market", "Investor Story"],
   },
 ];
 
 export default function Agents() {
   return (
-    <section
-      id="agents"
-      className="mx-auto max-w-7xl px-6 py-32"
-    >
+    <section id="agents" className="mx-auto max-w-7xl px-6 py-32">
       <div className="text-center">
-
         <p className="font-semibold uppercase tracking-[0.3em] text-cyan-400">
           AI Agents
         </p>
@@ -72,17 +58,13 @@ export default function Agents() {
           Instead of relying on one general-purpose AI, HackMind coordinates
           specialized agents that collaborate to produce higher-quality results.
         </p>
-
       </div>
 
       <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-
         {agents.map((agent) => {
-
           const Icon = agent.icon;
 
           return (
-
             <div
               key={agent.title}
               className="
@@ -98,46 +80,30 @@ export default function Agents() {
                 hover:border-cyan-400/30
               "
             >
-
               <div
                 className={`mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${agent.color}`}
               >
-
                 <Icon className="text-white" size={28} />
-
               </div>
 
-              <h3 className="text-2xl font-bold text-white">
-                {agent.title}
-              </h3>
+              <h3 className="text-2xl font-bold text-white">{agent.title}</h3>
 
               <ul className="mt-6 space-y-3">
-
                 {agent.items.map((item) => (
-
                   <li
                     key={item}
                     className="flex items-center gap-3 text-zinc-400"
                   >
-
                     <span className="h-2 w-2 rounded-full bg-cyan-400" />
 
                     {item}
-
                   </li>
-
                 ))}
-
               </ul>
-
             </div>
-
           );
-
         })}
-
       </div>
-
     </section>
   );
 }

@@ -14,10 +14,7 @@ interface Props {
   onDelete: (id: number) => void;
 }
 
-export default function ProjectCard({
-  project,
-  onDelete,
-}: Props) {
+export default function ProjectCard({ project, onDelete }: Props) {
   const date = new Date(project.created_at);
 
   return (
@@ -37,60 +34,40 @@ export default function ProjectCard({
       {/* Header */}
 
       <div className="flex items-start justify-between">
-
         <div>
-
           <h3 className="text-xl font-semibold text-white">
             {project.project_title}
           </h3>
 
-          <p className="mt-2 text-sm text-zinc-500">
-            {project.status}
-          </p>
-
+          <p className="mt-2 text-sm text-zinc-500">{project.status}</p>
         </div>
 
         <div className="rounded-xl bg-cyan-500/10 p-3">
-          <Trophy
-            className="text-cyan-400"
-            size={20}
-          />
+          <Trophy className="text-cyan-400" size={20} />
         </div>
-
       </div>
 
       {/* Score */}
 
       <div className="mt-8 flex items-center justify-between">
-
         <div>
-
-          <p className="text-sm text-zinc-500">
-            AI Score
-          </p>
+          <p className="text-sm text-zinc-500">AI Score</p>
 
           <h2 className="text-3xl font-bold text-cyan-400">
             {project.overall_score}
           </h2>
-
         </div>
 
         <div className="flex items-center gap-2 text-zinc-500">
-
           <Calendar size={15} />
 
-          <span className="text-sm">
-            {date.toLocaleDateString()}
-          </span>
-
+          <span className="text-sm">{date.toLocaleDateString()}</span>
         </div>
-
       </div>
 
       {/* Buttons */}
 
       <div className="mt-8 flex gap-3">
-
         <Link
           href={`/projects/${project.id}`}
           className="
@@ -128,9 +105,7 @@ export default function ProjectCard({
         >
           <Trash2 size={18} />
         </button>
-
       </div>
-
     </div>
   );
 }

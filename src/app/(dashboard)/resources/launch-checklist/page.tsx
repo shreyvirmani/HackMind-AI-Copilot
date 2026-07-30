@@ -52,7 +52,6 @@ export default function LaunchChecklistPage() {
   return (
     <main className="min-h-screen bg-black text-white px-6 py-16">
       <div className="max-w-5xl mx-auto">
-
         {/* Header */}
         <div className="mb-12">
           <Link
@@ -67,11 +66,10 @@ export default function LaunchChecklistPage() {
           </h1>
 
           <p className="mt-4 text-gray-400 text-lg max-w-3xl">
-            A complete checklist to take your project from an idea to a
-            deployed and submission-ready product.
+            A complete checklist to take your project from an idea to a deployed
+            and submission-ready product.
           </p>
         </div>
-
 
         {/* Checklist Cards */}
         <div className="grid gap-6 md:grid-cols-2">
@@ -89,9 +87,7 @@ export default function LaunchChecklistPage() {
                 transition
               "
             >
-              <h2 className="text-xl font-semibold mb-4">
-                {section.title}
-              </h2>
+              <h2 className="text-xl font-semibold mb-4">{section.title}</h2>
 
               <ul className="space-y-3">
                 {section.items.map((item) => (
@@ -99,9 +95,7 @@ export default function LaunchChecklistPage() {
                     key={item}
                     className="flex items-start gap-3 text-gray-300"
                   >
-                    <span className="mt-1 text-green-400">
-                      ✓
-                    </span>
+                    <span className="mt-1 text-green-400">✓</span>
 
                     <span>{item}</span>
                   </li>
@@ -110,7 +104,6 @@ export default function LaunchChecklistPage() {
             </div>
           ))}
         </div>
-
 
         {/* HackMind CTA */}
         <div
@@ -125,13 +118,11 @@ export default function LaunchChecklistPage() {
             p-8
           "
         >
-          <h2 className="text-2xl font-bold">
-            Ready to build your project?
-          </h2>
+          <h2 className="text-2xl font-bold">Ready to build your project?</h2>
 
           <p className="mt-3 text-gray-400">
-            Use HackMind AI Copilot to generate roadmaps, research,
-            judging insights, and pitch preparation for your next idea.
+            Use HackMind AI Copilot to generate roadmaps, research, judging
+            insights, and pitch preparation for your next idea.
           </p>
 
           <Link
@@ -152,7 +143,6 @@ export default function LaunchChecklistPage() {
             Start Building →
           </Link>
         </div>
-
       </div>
     </main>
   );

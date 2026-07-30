@@ -1,10 +1,4 @@
-import {
-  Bot,
-  Sparkles,
-  MessageSquare,
-  Brain,
-  Copy,
-} from "lucide-react";
+import { Bot, Sparkles, MessageSquare, Brain, Copy } from "lucide-react";
 
 const prompts = [
   {
@@ -32,7 +26,6 @@ const prompts = [
 export default function PromptEngineeringPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-10">
-
       <div>
         <span className="rounded-full bg-purple-500/10 px-4 py-2 text-sm text-purple-400">
           AI Guide
@@ -48,13 +41,10 @@ export default function PromptEngineeringPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-
         <div className="rounded-3xl border border-white/10 bg-[#0d1117] p-6">
           <MessageSquare className="mb-4 text-blue-400" size={34} />
 
-          <h2 className="text-xl font-semibold text-white">
-            Be Specific
-          </h2>
+          <h2 className="text-xl font-semibold text-white">Be Specific</h2>
 
           <p className="mt-3 text-zinc-400 leading-7">
             Explain exactly what you're building instead of asking generic
@@ -65,9 +55,7 @@ export default function PromptEngineeringPage() {
         <div className="rounded-3xl border border-white/10 bg-[#0d1117] p-6">
           <Brain className="mb-4 text-cyan-400" size={34} />
 
-          <h2 className="text-xl font-semibold text-white">
-            Add Context
-          </h2>
+          <h2 className="text-xl font-semibold text-white">Add Context</h2>
 
           <p className="mt-3 text-zinc-400 leading-7">
             Mention your users, goals, technology stack and constraints.
@@ -77,22 +65,16 @@ export default function PromptEngineeringPage() {
         <div className="rounded-3xl border border-white/10 bg-[#0d1117] p-6">
           <Sparkles className="mb-4 text-purple-400" size={34} />
 
-          <h2 className="text-xl font-semibold text-white">
-            Ask for Outputs
-          </h2>
+          <h2 className="text-xl font-semibold text-white">Ask for Outputs</h2>
 
           <p className="mt-3 text-zinc-400 leading-7">
             Request roadmaps, research, business plans, pitch decks or MVPs.
           </p>
         </div>
-
       </div>
 
       <div className="space-y-6">
-
-        <h2 className="text-3xl font-bold text-white">
-          Example Prompts
-        </h2>
+        <h2 className="text-3xl font-bold text-white">Example Prompts</h2>
 
         {prompts.map((item) => (
           <div
@@ -100,7 +82,6 @@ export default function PromptEngineeringPage() {
             className="rounded-3xl border border-white/10 bg-[#0d1117] p-6"
           >
             <div className="flex items-center justify-between">
-
               <div className="flex items-center gap-3">
                 <Bot className="text-purple-400" size={24} />
                 <h3 className="text-xl font-semibold text-white">
@@ -108,11 +89,7 @@ export default function PromptEngineeringPage() {
                 </h3>
               </div>
 
-              <Copy
-                size={18}
-                className="text-zinc-500"
-              />
-
+              <Copy size={18} className="text-zinc-500" />
             </div>
 
             <div className="mt-5 rounded-2xl bg-black/30 p-5">
@@ -122,9 +99,7 @@ export default function PromptEngineeringPage() {
             </div>
           </div>
         ))}
-
       </div>
-
     </div>
   );
 }

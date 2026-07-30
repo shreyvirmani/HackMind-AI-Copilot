@@ -10,59 +10,41 @@ import {
   KeyRound,
   Monitor,
   Mail,
-  User,
   RefreshCcw,
+  CreditCard,
 } from "lucide-react";
 
+import SubscriptionCard from "@/components/billing/SubscriptionCard";
+import PaymentHistory from "@/components/billing/PaymentHistory";
 
 
 export default function SettingsPage() {
 
-
   const router = useRouter();
 
-
   const [user, setUser] = useState<any>(null);
-
   const [name, setName] = useState("");
 
   const [saving, setSaving] = useState(false);
-
   const [password, setPassword] = useState("");
-
   const [resetLoading, setResetLoading] = useState(false);
-
-  const [session, setSession] = useState<any>(null);
-
 
 
 
   useEffect(() => {
-
     loadUser();
-
   }, []);
-
-
 
 
 
   async function loadUser() {
 
-
-    const {
-      data
-    } = await supabase.auth.getSession();
-
+    const { data } = await supabase.auth.getSession();
 
 
     if (data.session) {
 
-      setSession(data.session);
-
-      const currentUser =
-        data.session.user;
-
+      const currentUser = data.session.user;
 
       setUser(currentUser);
 
@@ -83,28 +65,23 @@ export default function SettingsPage() {
 
   async function updateName() {
 
-
     if (!name.trim()) return;
-
 
     setSaving(true);
 
 
+    const { data, error } =
+      await supabase.auth.updateUser({
 
-    const {
-      data,
-      error
-    } = await supabase.auth.updateUser({
+        data:{
+          full_name:name,
+        },
 
-      data: {
-        full_name: name,
-      },
-
-    });
+      });
 
 
 
-    if (!error) {
+    if(!error){
 
       setUser(data.user);
 
@@ -119,23 +96,21 @@ export default function SettingsPage() {
 
 
 
-  async function changePassword() {
+  async function changePassword(){
+
+    if(!password.trim()) return;
 
 
-    if (!password.trim()) return;
+    const {error} =
+      await supabase.auth.updateUser({
 
+        password,
 
-    const {
-      error
-    } = await supabase.auth.updateUser({
-
-      password,
-
-    });
+      });
 
 
 
-    if (!error) {
+    if(!error){
 
       setPassword("");
 
@@ -144,13 +119,9 @@ export default function SettingsPage() {
       );
 
     }
+    else{
 
-
-    else {
-
-      alert(
-        error.message
-      );
+      alert(error.message);
 
     }
 
@@ -160,46 +131,43 @@ export default function SettingsPage() {
 
 
 
-  async function sendResetEmail() {
 
+  async function sendResetEmail(){
 
-    if (!user?.email) return;
+    if(!user?.email) return;
 
 
     setResetLoading(true);
 
 
 
-    const {
-      error
-    } =
+    const {error} =
       await supabase.auth.resetPasswordForEmail(
+
         user.email,
+
         {
           redirectTo:
-            `${window.location.origin}/reset-password`,
+          `${window.location.origin}/reset-password`,
         }
-      );
 
+      );
 
 
     setResetLoading(false);
 
 
 
-    if (!error) {
+    if(!error){
 
       alert(
         "Password reset email sent"
       );
 
     }
+    else{
 
-    else {
-
-      alert(
-        error.message
-      );
+      alert(error.message);
 
     }
 
@@ -211,7 +179,7 @@ export default function SettingsPage() {
 
 
 
-  async function logoutCurrent() {
+  async function logoutCurrent(){
 
     await supabase.auth.signOut();
 
@@ -223,18 +191,20 @@ export default function SettingsPage() {
 
 
 
-  async function logoutAllSessions() {
 
+
+  async function logoutAllSessions(){
 
     await supabase.auth.signOut({
-      scope: "global",
+
+      scope:"global",
+
     });
 
 
     router.push("/login");
 
   }
-
 
 
 
@@ -253,17 +223,27 @@ export default function SettingsPage() {
     >
 
 
-      <div className="max-w-4xl mx-auto">
+      <div className="mx-auto max-w-4xl">
 
 
 
-        <h1 className="text-4xl font-bold">
+        <h1
+          className="
+            text-4xl
+            font-bold
+          "
+        >
           Settings
         </h1>
 
 
-        <p className="mt-2 text-zinc-400">
-          Manage your HackMind account and security.
+        <p
+          className="
+            mt-2
+            text-zinc-400
+          "
+        >
+          Manage your HackMind account and subscription.
         </p>
 
 
@@ -271,8 +251,145 @@ export default function SettingsPage() {
 
 
 
+        {/* USER HEADER */}
 
-        {/* Profile */}
+
+        <section
+          className="
+            mt-8
+            rounded-3xl
+            border
+            border-white/10
+            bg-white/[0.03]
+            p-6
+            backdrop-blur-xl
+          "
+        >
+
+          <div
+            className="
+              flex
+              items-center
+              gap-5
+            "
+          >
+
+            <div
+              className="
+                flex
+                h-16
+                w-16
+                items-center
+                justify-center
+                rounded-2xl
+                bg-gradient-to-br
+                from-blue-500
+                via-purple-500
+                to-cyan-400
+                text-2xl
+                font-bold
+              "
+            >
+
+              {
+                name.charAt(0).toUpperCase()
+                ||
+                "U"
+              }
+
+            </div>
+
+
+
+            <div>
+
+              <h2
+                className="
+                  text-2xl
+                  font-bold
+                "
+              >
+                {name || "User"}
+              </h2>
+
+
+              <p
+                className="
+                  mt-1
+                  text-sm
+                  text-zinc-400
+                "
+              >
+                {user?.email}
+              </p>
+
+
+            </div>
+
+
+          </div>
+
+
+        </section>
+
+
+
+
+
+
+
+
+
+        {/* BILLING */}
+
+
+        <section className="mt-10 space-y-6">
+
+
+          <div
+            className="
+              flex
+              items-center
+              gap-3
+            "
+          >
+
+            <CreditCard
+              className="text-cyan-400"
+            />
+
+
+            <h2
+              className="
+                text-2xl
+                font-semibold
+              "
+            >
+              Billing & Subscription
+            </h2>
+
+
+          </div>
+
+
+
+          <SubscriptionCard />
+
+
+          <PaymentHistory />
+
+
+        </section>
+
+
+
+
+
+
+
+
+
+        {/* PROFILE */}
 
 
         <section
@@ -286,29 +403,33 @@ export default function SettingsPage() {
           "
         >
 
-
           <div className="flex items-center gap-4">
 
 
             <div
               className="
+                flex
                 h-14
                 w-14
+                items-center
+                justify-center
                 rounded-full
                 bg-gradient-to-br
                 from-blue-500
                 to-purple-500
-                flex
-                items-center
-                justify-center
                 text-xl
                 font-bold
               "
             >
 
-              {name.charAt(0).toUpperCase() || "U"}
+              {
+                name.charAt(0).toUpperCase()
+                ||
+                "U"
+              }
 
             </div>
+
 
 
             <div>
@@ -317,14 +438,17 @@ export default function SettingsPage() {
                 Profile
               </h2>
 
+
               <p className="text-zinc-400">
                 Manage your personal information
               </p>
+
 
             </div>
 
 
           </div>
+
 
 
 
@@ -374,13 +498,13 @@ export default function SettingsPage() {
 
               {
                 saving
-                ? "Saving..."
-                : "Save Profile"
+                ?
+                "Saving..."
+                :
+                "Save Profile"
               }
 
             </button>
-
-
 
 
 
@@ -397,6 +521,7 @@ export default function SettingsPage() {
             </div>
 
 
+
           </div>
 
 
@@ -409,8 +534,7 @@ export default function SettingsPage() {
 
 
 
-
-        {/* Security */}
+        {/* SECURITY */}
 
 
         <section
@@ -424,10 +548,9 @@ export default function SettingsPage() {
           "
         >
 
+          <div className="flex items-center gap-3">
 
-          <div className="flex gap-3 items-center">
-
-            <Shield />
+            <Shield/>
 
             <h2 className="text-xl font-semibold">
               Security
@@ -437,10 +560,7 @@ export default function SettingsPage() {
 
 
 
-
-
           <div className="mt-6 space-y-4">
-
 
 
             <input
@@ -492,9 +612,6 @@ export default function SettingsPage() {
 
 
 
-
-
-
             <button
 
               onClick={sendResetEmail}
@@ -516,16 +633,16 @@ export default function SettingsPage() {
 
               {
                 resetLoading
-                ? "Sending..."
-                : "Send Reset Email"
+                ?
+                "Sending..."
+                :
+                "Send Reset Email"
               }
-
 
             </button>
 
 
           </div>
-
 
 
         </section>
@@ -537,8 +654,7 @@ export default function SettingsPage() {
 
 
 
-
-        {/* Active Sessions */}
+        {/* ACTIVE SESSION */}
 
 
         <section
@@ -552,16 +668,13 @@ export default function SettingsPage() {
           "
         >
 
+          <div className="flex items-center gap-3">
 
-          <div className="flex gap-3 items-center">
-
-
-            <Monitor />
+            <Monitor/>
 
             <h2 className="text-xl font-semibold">
               Active Session
             </h2>
-
 
           </div>
 
@@ -570,17 +683,13 @@ export default function SettingsPage() {
 
           <div className="mt-5 space-y-3 text-zinc-300">
 
-
             <p>
-              Provider:
-              {" "}
-              {user?.app_metadata?.provider || "Email"}
+              Provider: {user?.app_metadata?.provider || "Email"}
             </p>
 
 
             <p>
-              Last Sign In:
-              {" "}
+              Last Sign In:{" "}
               {
                 user?.last_sign_in_at
                 ?
@@ -635,7 +744,8 @@ export default function SettingsPage() {
 
 
 
-        {/* Logout */}
+
+        {/* LOGOUT */}
 
 
         <section
@@ -648,7 +758,6 @@ export default function SettingsPage() {
             p-6
           "
         >
-
 
           <h2 className="text-xl font-semibold">
             Logout
@@ -680,9 +789,7 @@ export default function SettingsPage() {
           </button>
 
 
-
         </section>
-
 
 
 

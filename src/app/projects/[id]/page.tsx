@@ -15,13 +15,9 @@ import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
 import FloatingChat from "@/components/ai-chat/FloatingChat";
 
 export default function ProjectPage() {
-
   const params = useParams();
 
-  const projectId = Array.isArray(params.id)
-    ? params.id[0]
-    : params.id;
-
+  const projectId = Array.isArray(params.id) ? params.id[0] : params.id;
 
   const [project, setProject] = useState<any>(null);
 
@@ -31,240 +27,119 @@ export default function ProjectPage() {
 
   const [pdfLoading, setPdfLoading] = useState(false);
 
-
   async function loadProject() {
-
     if (!projectId) return;
 
-
     try {
-
       setLoading(true);
 
-
-      const response = await authFetch(
-        `/projects/${projectId}`
-      );
-
+      const response = await authFetch(`/projects/${projectId}`);
 
       if (!response.ok) {
-
-        throw new Error(
-          "Failed to load project"
-        );
-
+        throw new Error("Failed to load project");
       }
-
 
       const data = await response.json();
 
-
-      console.log(
-        "Updated Project:",
-        data
-      );
-
+      console.log("Updated Project:", data);
 
       setProject(data);
-
-
     } catch (err: any) {
-
       console.error(err);
 
-
-      setError(
-        err.message
-      );
-
-
+      setError(err.message);
     } finally {
-
       setLoading(false);
-
     }
-
   }
 
-
-
   async function downloadReport() {
-
     if (!projectId) return;
 
-
     try {
-
       setPdfLoading(true);
 
-
-      const response = await authFetch(
-        `/projects/${projectId}/pdf`
-      );
-
+      const response = await authFetch(`/projects/${projectId}/pdf`);
 
       if (!response.ok) {
-
-        throw new Error(
-          "Failed to generate PDF report"
-        );
-
+        throw new Error("Failed to generate PDF report");
       }
-
 
       const blob = await response.blob();
 
+      const url = window.URL.createObjectURL(blob);
 
-      const url = window.URL.createObjectURL(
-        blob
-      );
-
-
-      const link = document.createElement(
-        "a"
-      );
-
+      const link = document.createElement("a");
 
       link.href = url;
 
-
-      link.download =
-        `${project.project_title || "HackMind_Report"}.pdf`;
-
+      link.download = `${project.project_title || "HackMind_Report"}.pdf`;
 
       document.body.appendChild(link);
 
-
       link.click();
-
 
       link.remove();
 
-
       window.URL.revokeObjectURL(url);
-
-
-
     } catch (err: any) {
+      console.error("PDF Error:", err);
 
-      console.error(
-        "PDF Error:",
-        err
-      );
-
-
-      alert(
-        err.message ||
-        "Failed to generate report"
-      );
-
-
+      alert(err.message || "Failed to generate report");
     } finally {
-
       setPdfLoading(false);
-
     }
-
   }
 
-
-
   useEffect(() => {
-
     loadProject();
-
   }, [projectId]);
 
-
-
   if (loading) {
-
     return (
-
       <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
-
         <h1 className="text-2xl font-semibold text-white">
           Loading Project...
         </h1>
-
       </main>
-
     );
-
   }
 
-
-
   if (error || !project) {
-
     return (
-
       <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
-
         <div className="rounded-3xl border border-red-500/30 bg-[#0d1117] p-8">
-
-
           <h2 className="text-3xl font-bold text-red-400">
             Failed to Load Project
           </h2>
 
-
-          <p className="mt-3 text-zinc-400">
-            {error || "Project not found"}
-          </p>
-
-
+          <p className="mt-3 text-zinc-400">{error || "Project not found"}</p>
         </div>
-
       </main>
-
     );
-
   }
 
-
-
   return (
-
     <main className="min-h-screen bg-[#07090f] px-6 py-8">
-
-
       <div className="mx-auto max-w-7xl space-y-8">
-
-
-
         <div className="space-y-6">
+          <Header
+            title={
+              project.project_title ??
+              project.roadmap?.project_title ??
+              "HackMind AI Project"
+            }
 
+            score={project.overall_score ?? project.judge?.overall_score ?? 0}
+          />
 
-  <Header
+          <div className="flex justify-center">
+            <button
+              onClick={downloadReport}
 
-    title={
-      project.project_title ??
-      project.roadmap?.project_title ??
-      "HackMind AI Project"
-    }
+              disabled={pdfLoading}
 
-
-    score={
-      project.overall_score ??
-      project.judge?.overall_score ??
-      0
-    }
-
-  />
-
-
-
-  <div className="flex justify-center">
-
-
-    <button
-
-      onClick={downloadReport}
-
-      disabled={pdfLoading}
-
-      className="
+              className="
         group
         relative
         overflow-hidden
@@ -287,21 +162,15 @@ export default function ProjectPage() {
         disabled:cursor-not-allowed
         disabled:opacity-50
       "
+            >
+              <span className="relative z-10">
+                {pdfLoading
+                  ? "Generating Report..."
+                  : "Export Startup Intelligence Report"}
+              </span>
 
-    >
-
-      <span className="relative z-10">
-
-        {pdfLoading
-          ? "Generating Report..."
-          : "Export Startup Intelligence Report"
-        }
-
-      </span>
-
-
-      <span
-        className="
+              <span
+                className="
           absolute
           inset-0
           translate-x-[-100%]
@@ -313,136 +182,49 @@ export default function ProjectPage() {
           duration-700
           group-hover:translate-x-[100%]
         "
-      />
-
-
-    </button>
-
-
-  </div>
-
-
-</div>
-
-
+              />
+            </button>
+          </div>
+        </div>
 
         <WorkspaceNav />
-
-
 
         {/* Overview */}
 
         <section id="overview">
-
-          <Overview
-
-            roadmap={
-              project.roadmap ?? {}
-            }
-
-          />
-
+          <Overview roadmap={project.roadmap ?? {}} />
         </section>
-
-
-
 
         {/* Research */}
 
         <section id="research">
-
-
-          <Research
-
-            research={
-              project.research ?? {}
-            }
-
-          />
-
-
+          <Research research={project.research ?? {}} />
         </section>
-
-
-
 
         {/* Timeline */}
 
         <section id="timeline">
-
-
-          <Timeline
-
-            timeline={
-              project.roadmap?.development_timeline ??
-              []
-            }
-
-          />
-
-
+          <Timeline timeline={project.roadmap?.development_timeline ?? []} />
         </section>
-
-
-
-
 
         {/* Judge */}
 
         <section id="judge">
-
-
-          <Judge
-
-            judge={
-              project.judge ?? {}
-            }
-
-          />
-
-
+          <Judge judge={project.judge ?? {}} />
         </section>
-
-
-
-
 
         {/* Pitch Deck */}
 
         <section id="pitch">
-
-
-          <PitchDeck
-
-            pitch={
-              project.pitch_deck ?? {}
-            }
-
-          />
-
-
+          <PitchDeck pitch={project.pitch_deck ?? {}} />
         </section>
-
-
-
-
       </div>
 
-
-
-
       <FloatingChat
-
         projectId={Number(projectId)}
 
         onProjectUpdate={loadProject}
-
       />
-
-
-
     </main>
-
   );
-
 }

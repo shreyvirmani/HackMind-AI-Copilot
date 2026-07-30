@@ -2,40 +2,25 @@
 
 import { useState } from "react";
 
-import {
-  Bot,
-  Sparkles,
-  ChevronDown,
-} from "lucide-react";
+import { Bot, Sparkles, ChevronDown } from "lucide-react";
 
 import ChatWindow from "./ChatWindow";
-
 
 interface FloatingChatProps {
   projectId: number;
   onProjectUpdate?: () => void;
 }
 
-
 export default function FloatingChat({
-
   projectId,
 
   onProjectUpdate,
-
 }: FloatingChatProps) {
-
-
   const [open, setOpen] = useState(false);
-
-
 
   return (
     <>
-
-
       {!open && (
-
         <button
           onClick={() => setOpen(true)}
           className="
@@ -60,7 +45,6 @@ export default function FloatingChat({
             hover:border-cyan-400/40
           "
         >
-
           <div
             className="
               flex
@@ -75,45 +59,20 @@ export default function FloatingChat({
               shadow-lg
             "
           >
-
-            <Bot
-              size={24}
-              className="text-white"
-            />
-
+            <Bot size={24} className="text-white" />
           </div>
-
 
           <div className="text-left">
+            <p className="font-semibold text-white">HackMind AI</p>
 
-            <p className="font-semibold text-white">
-              HackMind AI
-            </p>
-
-            <p className="text-xs text-cyan-300">
-              Ask your AI Co-Founder
-            </p>
-
+            <p className="text-xs text-cyan-300">Ask your AI Co-Founder</p>
           </div>
 
-
-          <Sparkles
-            size={18}
-            className="animate-pulse text-cyan-300"
-          />
-
-
+          <Sparkles size={18} className="animate-pulse text-cyan-300" />
         </button>
-
       )}
 
-
-
-
-
-
       <div
-
         className={`
 
           fixed
@@ -146,19 +105,12 @@ export default function FloatingChat({
 
           ${
             open
-
               ? "pointer-events-auto opacity-100 scale-100 translate-y-0 h-[82vh] max-h-[760px]"
-
               : "pointer-events-none opacity-0 scale-95 translate-y-10 h-0"
           }
 
         `}
-
       >
-
-
-
-
         <div
           className="
             flex
@@ -171,11 +123,7 @@ export default function FloatingChat({
             py-5
           "
         >
-
-
           <div className="flex items-center gap-4">
-
-
             <div
               className="
                 flex
@@ -189,50 +137,27 @@ export default function FloatingChat({
                 to-blue-600
               "
             >
-
-              <Bot
-                size={24}
-                className="text-white"
-              />
-
+              <Bot size={24} className="text-white" />
             </div>
 
-
-
             <div>
-
               <h2 className="text-lg font-bold text-white">
                 HackMind AI Copilot
               </h2>
-
 
               <p className="text-xs text-zinc-400">
                 Your AI Startup Co-Founder
               </p>
 
-
               <div className="mt-2 flex items-center gap-2">
+                <div className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
 
-                <div className="h-2 w-2 animate-pulse rounded-full bg-green-400"/>
-
-                <span className="text-xs text-green-300">
-                  Online
-                </span>
-
+                <span className="text-xs text-green-300">Online</span>
               </div>
-
-
             </div>
-
-
           </div>
 
-
-
-
-
           <button
-
             onClick={() => setOpen(false)}
 
             className="
@@ -242,41 +167,19 @@ export default function FloatingChat({
               hover:bg-white/10
               hover:text-white
             "
-
           >
-
-            <ChevronDown size={22}/>
-
+            <ChevronDown size={22} />
           </button>
-
-
-
         </div>
 
-
-
-
-
         <div className="flex-1 overflow-hidden">
-
-
           <ChatWindow
-
             projectId={projectId}
 
             onProjectUpdate={onProjectUpdate}
-
           />
-
-
         </div>
-
-
-
       </div>
-
-
     </>
   );
-
 }

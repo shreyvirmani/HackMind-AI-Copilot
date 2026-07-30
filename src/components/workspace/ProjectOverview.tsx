@@ -18,15 +18,12 @@ export default function ProjectOverview({ roadmap }: Props) {
       </h2>
 
       <div className="grid gap-6 lg:grid-cols-2">
-
         <div className="rounded-2xl bg-zinc-900/50 p-6 border border-white/10">
           <h3 className="text-xl font-semibold text-cyan-400 mb-3">
             Problem Statement
           </h3>
 
-          <p className="text-zinc-300 leading-7">
-            {roadmap.problem_statement}
-          </p>
+          <p className="text-zinc-300 leading-7">{roadmap.problem_statement}</p>
         </div>
 
         <div className="rounded-2xl bg-zinc-900/50 p-6 border border-white/10">
@@ -34,11 +31,8 @@ export default function ProjectOverview({ roadmap }: Props) {
             Solution
           </h3>
 
-          <p className="text-zinc-300 leading-7">
-            {roadmap.solution}
-          </p>
+          <p className="text-zinc-300 leading-7">{roadmap.solution}</p>
         </div>
-
       </div>
 
       <div className="mt-8 rounded-2xl bg-zinc-900/50 p-6 border border-white/10">

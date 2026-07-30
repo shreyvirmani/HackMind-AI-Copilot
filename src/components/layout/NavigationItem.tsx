@@ -46,25 +46,23 @@ export default function NavigationItem({
 
   const active = pathname === href;
 
-  function handleClick(
-  e: React.MouseEvent<HTMLAnchorElement>
-) {
-  // Pages that are implemented
-  if (
-    href === "/dashboard" ||
-    href === "/projects" ||
-    href === "/copilot" ||
-    href === "/resources" ||
-    href === "/settings"
-  ) {
-    return;
+  function handleClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    // Pages that are implemented
+    if (
+      href === "/dashboard" ||
+      href === "/projects" ||
+      href === "/copilot" ||
+      href === "/resources" ||
+      href === "/settings"
+    ) {
+      return;
+    }
+
+    // Pages still under development
+    e.preventDefault();
+
+    toast.info(`${title} is coming soon 🚀`);
   }
-
-  // Pages still under development
-  e.preventDefault();
-
-  toast.info(`${title} is coming soon 🚀`);
-}
 
   return (
     <Link
@@ -88,9 +86,7 @@ export default function NavigationItem({
       <Icon
         size={20}
         className={`transition-all duration-300 ${
-          active
-            ? "text-cyan-400"
-            : "text-zinc-500 group-hover:text-white"
+          active ? "text-cyan-400" : "text-zinc-500 group-hover:text-white"
         }`}
       />
 

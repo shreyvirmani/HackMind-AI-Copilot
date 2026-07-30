@@ -21,9 +21,7 @@ export default function Timeline({ timeline }: Props) {
       </h2>
 
       <div className="space-y-6">
-
         {timeline.map((phase, index) => (
-
           <div
             key={index}
             className="
@@ -34,9 +32,7 @@ export default function Timeline({ timeline }: Props) {
               p-6
             "
           >
-
             <div className="flex items-center gap-4">
-
               <div
                 className="
                   flex
@@ -59,13 +55,10 @@ export default function Timeline({ timeline }: Props) {
               <h3 className="text-xl font-semibold text-white">
                 {phase.phase}
               </h3>
-
             </div>
 
             <div className="mt-5 ml-16 space-y-3">
-
               {phase.tasks.map((task, i) => (
-
                 <div
                   key={i}
                   className="
@@ -79,15 +72,10 @@ export default function Timeline({ timeline }: Props) {
                 >
                   ✅ {task}
                 </div>
-
               ))}
-
             </div>
-
           </div>
-
         ))}
-
       </div>
     </section>
   );

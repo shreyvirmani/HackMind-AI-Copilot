@@ -1,127 +1,210 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useParams } from "next/navigation";
 
 import { authFetch } from "@/lib/authFetch";
+import { downloadReport as downloadReportPdf } from "@/services/report";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 
-interface Project {
-  id: number;
-  project_title: string;
-  idea: string;
-  overall_score: number;
-  status: string;
-  created_at: string;
-}
+import Header from "@/components/dashboardWorkspace/Header";
+import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
+import Overview from "@/components/dashboardWorkspace/Overview";
+import Judge from "@/components/dashboardWorkspace/Judge";
+import Timeline from "@/components/dashboardWorkspace/Timeline";
+import Research from "@/components/dashboardWorkspace/Research";
+import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
+import FloatingChat from "@/components/ai-chat/FloatingChat";
 
-export default function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([]);
+export default function ProjectPage() {
+  const params = useParams();
+
+  const projectId = Array.isArray(params.id) ? params.id[0] : params.id;
+
+  const [project, setProject] = useState<any>(null);
+
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
+  const [error, setError] = useState("");
 
-  async function loadProjects() {
+  const [pdfLoading, setPdfLoading] = useState(false);
+
+  async function loadProject() {
+    if (!projectId) return;
+
     try {
-      const res = await authFetch("/projects");
+      setLoading(true);
 
-      if (!res.ok) throw new Error();
+      const response = await authFetch(`/projects/${projectId}`);
 
-      const data = await res.json();
+      if (!response.ok) {
+        throw new Error("Failed to load project");
+      }
 
-      setProjects(data);
-    } catch (err) {
+      const data = await response.json();
+
+      console.log("Updated Project:", data);
+
+      setProject(data);
+    } catch (err: any) {
       console.error(err);
+
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   }
 
+  const { handleApiError } = useApiErrorHandler();
+
+  async function downloadReport() {
+    if (!projectId) return;
+
+    try {
+      setPdfLoading(true);
+
+      await downloadReportPdf(Number(projectId), project?.project_title);
+    } catch (err: any) {
+      handleApiError(err, "Failed to generate report");
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadProject();
+  }, [projectId]);
+
   if (loading) {
     return (
-      <div className="flex h-[70vh] items-center justify-center text-zinc-400">
-        Loading projects...
-      </div>
+      <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
+        <h1 className="text-2xl font-semibold text-white">
+          Loading Project...
+        </h1>
+      </main>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#07090f]">
+        <div className="rounded-3xl border border-red-500/30 bg-[#0d1117] p-8">
+          <h2 className="text-3xl font-bold text-red-400">
+            Failed to Load Project
+          </h2>
+
+          <p className="mt-3 text-zinc-400">{error || "Project not found"}</p>
+        </div>
+      </main>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <main className="min-h-screen bg-[#07090f] px-6 py-8">
+      <div className="mx-auto max-w-7xl space-y-8">
+        <div className="space-y-6">
+          <Header
+            title={
+              project.project_title ??
+              project.roadmap?.project_title ??
+              "HackMind AI Project"
+            }
 
-      <div>
+            score={project.overall_score ?? project.judge?.overall_score ?? 0}
+          />
 
-        <h1 className="text-4xl font-bold text-white">
-          My Projects
-        </h1>
+          <div className="flex justify-center">
+            <button
+              onClick={downloadReport}
 
-        <p className="mt-2 text-zinc-500">
-          Continue working on your HackMind AI projects.
-        </p>
+              disabled={pdfLoading}
 
+              className="
+        group
+        relative
+        overflow-hidden
+        rounded-full
+        border
+        border-blue-400/50
+        bg-gradient-to-r
+        from-blue-600
+        via-indigo-600
+        to-cyan-500
+        px-10
+        py-4
+        font-semibold
+        text-white
+        shadow-[0_0_25px_rgba(37,99,235,0.45)]
+        transition-all
+        duration-300
+        hover:scale-105
+        hover:shadow-[0_0_45px_rgba(37,99,235,0.8)]
+        disabled:cursor-not-allowed
+        disabled:opacity-50
+      "
+            >
+              <span className="relative z-10">
+                {pdfLoading
+                  ? "Generating Report..."
+                  : "Export Startup Intelligence Report"}
+              </span>
+
+              <span
+                className="
+          absolute
+          inset-0
+          translate-x-[-100%]
+          bg-gradient-to-r
+          from-transparent
+          via-white/30
+          to-transparent
+          transition-transform
+          duration-700
+          group-hover:translate-x-[100%]
+        "
+              />
+            </button>
+          </div>
+        </div>
+
+        <WorkspaceNav />
+
+        {/* Overview */}
+
+        <section id="overview">
+          <Overview roadmap={project.roadmap ?? {}} />
+        </section>
+
+        {/* Research */}
+
+        <section id="research">
+          <Research research={project.research ?? {}} />
+        </section>
+
+        {/* Timeline */}
+
+        <section id="timeline">
+          <Timeline timeline={project.roadmap?.development_timeline ?? []} />
+        </section>
+
+        {/* Judge */}
+
+        <section id="judge">
+          <Judge judge={project.judge ?? {}} />
+        </section>
+
+        {/* Pitch Deck */}
+
+        <section id="pitch">
+          <PitchDeck pitch={project.pitch_deck ?? {}} />
+        </section>
       </div>
 
-      {projects.length === 0 ? (
+      <FloatingChat
+        projectId={Number(projectId)}
 
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-12 text-center">
-
-          <h2 className="text-2xl font-semibold text-white">
-            No Projects Yet
-          </h2>
-
-          <p className="mt-3 text-zinc-500">
-            Generate your first project from the Dashboard.
-          </p>
-
-          <Link
-            href="/dashboard"
-            className="mt-6 inline-flex rounded-xl bg-blue-600 px-6 py-3 text-white hover:bg-blue-700"
-          >
-            Create Project
-          </Link>
-
-        </div>
-
-      ) : (
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-
-          {projects.map((project) => (
-
-            <Link
-              key={project.id}
-              href={`/projects/${project.id}`}
-              className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-blue-500/30 hover:bg-white/[0.05]"
-            >
-
-              <h2 className="text-xl font-semibold text-white">
-                {project.project_title}
-              </h2>
-
-              <p className="mt-3 line-clamp-3 text-sm text-zinc-400">
-                {project.idea}
-              </p>
-
-              <div className="mt-6 flex items-center justify-between">
-
-                <span className="rounded-full bg-blue-500/10 px-3 py-1 text-sm text-blue-400">
-                  Score {project.overall_score}
-                </span>
-
-                <span className="text-sm text-zinc-500">
-                  →
-                </span>
-
-              </div>
-
-            </Link>
-
-          ))}
-
-        </div>
-
-      )}
-
-    </div>
+        onProjectUpdate={loadProject}
+      />
+    </main>
   );
 }

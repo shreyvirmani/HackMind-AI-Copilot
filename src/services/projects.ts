@@ -1,5 +1,5 @@
 import { authFetch } from "@/lib/authFetch";
-
+import { assertOk } from "@/lib/apiError";
 
 export interface Project {
   id: number;
@@ -18,100 +18,58 @@ export interface Project {
   created_at: string;
 }
 
-
-
 export async function getProjects(): Promise<Project[]> {
-
   const response = await authFetch("/projects");
-
 
   if (!response.ok) {
     throw new Error("Failed to load projects");
   }
 
-
   return response.json();
 }
 
-
-
-
-export async function getProject(
-  projectId: number
-): Promise<Project> {
-
-
-  const response = await authFetch(
-    `/projects/${projectId}`
-  );
-
+export async function getProject(projectId: number): Promise<Project> {
+  const response = await authFetch(`/projects/${projectId}`);
 
   if (!response.ok) {
     throw new Error("Failed to load project");
   }
 
-
   return response.json();
 }
 
-
-
-
-export async function deleteProject(
-  projectId: number
-) {
-
-
-  const response = await authFetch(
-    `/projects/${projectId}`,
-    {
-      method: "DELETE",
-    }
-  );
-
+export async function deleteProject(projectId: number) {
+  const response = await authFetch(`/projects/${projectId}`, {
+    method: "DELETE",
+  });
 
   if (!response.ok) {
     throw new Error("Failed to delete project");
   }
 
-
   return response.json();
 }
-
-
-
 
 // Apply AI generated improvements to project
 export async function applySuggestion(
   projectId: number,
   section: string,
-  updatedData: Record<string, any>
+  updatedData: Record<string, any>,
 ) {
+  const response = await authFetch(`/projects/${projectId}/apply-suggestion`, {
+    method: "POST",
 
+    headers: {
+      "Content-Type": "application/json",
+    },
 
-  const response = await authFetch(
-    `/projects/${projectId}/apply-suggestion`,
-    {
-      method: "POST",
+    body: JSON.stringify({
+      section,
+      updated_data: updatedData,
+    }),
+  });
 
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({
-        section,
-        updated_data: updatedData,
-      }),
-    }
-  );
-
-
-  if (!response.ok) {
-    throw new Error(
-      "Failed to apply AI suggestion"
-    );
-  }
-
+  await assertOk(response, "Failed to apply AI suggestion");
 
   return response.json();
 }

@@ -39,9 +39,7 @@ export default function WorkspaceNav() {
       "
     >
       <div className="flex flex-wrap justify-center gap-3">
-
         {items.map((item) => (
-
           <a
             key={item.id}
             href={`#${item.id}`}
@@ -58,9 +56,7 @@ export default function WorkspaceNav() {
           >
             {item.label}
           </a>
-
         ))}
-
       </div>
     </nav>
   );
