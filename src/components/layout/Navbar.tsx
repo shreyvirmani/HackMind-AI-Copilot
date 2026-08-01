@@ -11,6 +11,7 @@ import {
   ChevronDown,
   LogOut,
   Crown,
+  Menu,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -22,7 +23,14 @@ import { useSubscription } from "@/hooks/useSubscription";
 import PremiumBadge from "@/components/billing/PremiumBadge";
 
 
-export default function Navbar() {
+interface NavbarProps {
+  onMenuClick?: () => void;
+}
+
+
+export default function Navbar({
+  onMenuClick,
+}: NavbarProps) {
 
   const [profileOpen, setProfileOpen] =
     useState(false);
@@ -107,10 +115,34 @@ export default function Navbar() {
     >
 
 
-      {/* Search */}
+      {/* Search + Mobile Menu */}
 
       <div className="relative flex items-center gap-4">
 
+        {/* Mobile Sidebar Button */}
+
+        <button
+          onClick={onMenuClick}
+          className="
+            flex
+            lg:hidden
+            h-10
+            w-10
+            items-center
+            justify-center
+            rounded-xl
+            border
+            border-white/10
+            bg-white/5
+            text-white
+            hover:bg-white/10
+          "
+        >
+          <Menu size={20} />
+        </button>
+
+
+        {/* Search */}
 
         <div
           className="
@@ -134,17 +166,11 @@ export default function Navbar() {
 
 
           <input
-
             value={searchQuery}
-
-            onChange={(e)=>
-              setSearchQuery(
-                e.target.value
-              )
+            onChange={(e) =>
+              setSearchQuery(e.target.value)
             }
-
             placeholder="Search projects, agents..."
-
             className="
               flex-1
               bg-transparent
@@ -152,7 +178,6 @@ export default function Navbar() {
               text-white
               placeholder:text-zinc-500
             "
-
           />
 
 
@@ -168,16 +193,11 @@ export default function Navbar() {
               text-xs
             "
           >
-
             <Command size={12}/>
-
             K
-
           </div>
 
-
         </div>
-
 
       </div>
 

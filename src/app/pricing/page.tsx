@@ -144,7 +144,7 @@ export default function PricingPage() {
             </h2>
 
             <p className="mt-2 text-4xl font-bold">
-              &#8377;199
+              &#8377;99
               <span className="text-base font-normal text-zinc-400">
                 {" "}
                 / month

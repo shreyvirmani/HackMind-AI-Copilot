@@ -22,7 +22,7 @@ const faqs = [
   {
     question: "Is HackMind free?",
     answer:
-      "Yes. During the beta phase HackMind AI Copilot is completely free to use.",
+      "Yes! HackMind AI Copilot offers a free Basic plan that lets you generate up to 3 AI-powered startup projects every week. If you need more, HackMind Pro is available for just ₹99/month and includes unlimited project generation, AI-powered suggestions, and premium PDF exports. Start for free and upgrade anytime as your ideas grow.",
   },
 ];
 

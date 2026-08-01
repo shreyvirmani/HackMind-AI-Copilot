@@ -6,6 +6,8 @@ import Link from "next/link";
 
 import { signIn } from "@/lib/supabase/auth";
 import { toast } from "sonner";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import Logo from "@/components/common/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,7 +40,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#07090f] px-6">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#07090f] px-6">
+      <div className="mb-8">
+        <Logo size="md" href="/" />
+      </div>
+
       <form
         onSubmit={handleLogin}
         className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0d1117] p-8"
@@ -46,6 +52,14 @@ export default function LoginPage() {
         <h1 className="mb-2 text-3xl font-bold text-white">Welcome Back</h1>
 
         <p className="mb-8 text-zinc-400">Login to HackMind AI Copilot</p>
+
+        <GoogleAuthButton />
+
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-white/10" />
+          <span className="text-xs text-zinc-500">OR</span>
+          <div className="h-px flex-1 bg-white/10" />
+        </div>
 
         <input
           type="email"

@@ -1,12 +1,28 @@
+"use client";
+
+import { useState } from "react";
+
 import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
+
+import {
+  Sheet,
+  SheetContent,
+} from "@/components/ui/sheet";
+
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+
+  const [mobileSidebarOpen, setMobileSidebarOpen] =
+    useState(false);
+
+
   return (
+
     <div
       className="
         min-h-screen
@@ -14,6 +30,7 @@ export default function DashboardLayout({
         text-white
       "
     >
+
       {/* Background Effects */}
 
       <div
@@ -25,7 +42,6 @@ export default function DashboardLayout({
           overflow-hidden
         "
       >
-        {/* Blue Glow */}
 
         <div
           className="
@@ -40,7 +56,6 @@ export default function DashboardLayout({
           "
         />
 
-        {/* Purple Glow */}
 
         <div
           className="
@@ -55,7 +70,6 @@ export default function DashboardLayout({
           "
         />
 
-        {/* Cyan Glow */}
 
         <div
           className="
@@ -69,13 +83,69 @@ export default function DashboardLayout({
             blur-[120px]
           "
         />
+
       </div>
 
-      {/* Sidebar */}
 
-      <Sidebar />
 
-      {/* Main Application Area */}
+      {/* Desktop Sidebar */}
+
+      <div
+        className="
+          hidden
+          lg:block
+        "
+      >
+
+        <div
+          className="
+            fixed
+            left-0
+            top-0
+            z-40
+            h-screen
+            w-72
+          "
+        >
+
+          <Sidebar />
+
+        </div>
+
+      </div>
+
+
+
+
+      {/* Mobile Sidebar Drawer */}
+
+      <Sheet
+        open={mobileSidebarOpen}
+        onOpenChange={setMobileSidebarOpen}
+      >
+
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="
+            w-72
+            border-r
+            border-white/10
+            bg-[#050505]
+            p-0
+          "
+        >
+
+          <Sidebar />
+
+        </SheetContent>
+
+      </Sheet>
+
+
+
+
+      {/* Main Application */}
 
       <main
         className="
@@ -83,11 +153,14 @@ export default function DashboardLayout({
           lg:pl-72
         "
       >
-        {/* Top Navbar */}
 
-        <Navbar />
+        <Navbar
+          onMenuClick={() =>
+            setMobileSidebarOpen(true)
+          }
+        />
 
-        {/* Page Content */}
+
 
         <section
           className="
@@ -100,9 +173,16 @@ export default function DashboardLayout({
             lg:px-10
           "
         >
+
           {children}
+
         </section>
+
+
       </main>
+
+
     </div>
+
   );
 }

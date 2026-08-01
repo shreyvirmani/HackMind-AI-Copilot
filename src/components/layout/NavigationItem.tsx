@@ -29,6 +29,12 @@ const icons = {
   BookOpen,
 };
 
+// Routes that don't have a page built yet. Kept as a single list so
+// there's one place to update (delete the entry here) once a route
+// actually ships -- it'll automatically start rendering as a real
+// Link again.
+const UNIMPLEMENTED_ROUTES = new Set(["/ideas", "/team"]);
+
 interface NavigationItemProps {
   title: string;
   href: string;
@@ -46,43 +52,27 @@ export default function NavigationItem({
 
   const active = pathname === href;
 
-  function handleClick(e: React.MouseEvent<HTMLAnchorElement>) {
-    // Pages that are implemented
-    if (
-      href === "/dashboard" ||
-      href === "/projects" ||
-      href === "/copilot" ||
-      href === "/resources" ||
-      href === "/settings"
-    ) {
-      return;
+  const isUnimplemented = UNIMPLEMENTED_ROUTES.has(href);
+
+  const className = `
+    group
+    flex items-center gap-3
+    rounded-xl
+    px-4 py-3
+    text-sm font-medium
+    transition-all duration-300
+    w-full text-left
+
+    ${
+      active
+        ? "border border-cyan-500/30 bg-gradient-to-r from-cyan-500/15 to-blue-500/10 text-cyan-400 shadow-[0_0_25px_rgba(34,211,238,0.15)]"
+        : "text-zinc-400 hover:border hover:border-white/10 hover:bg-white/5 hover:text-white"
     }
+    ${isUnimplemented ? "opacity-60" : ""}
+  `;
 
-    // Pages still under development
-    e.preventDefault();
-
-    toast.info(`${title} is coming soon 🚀`);
-  }
-
-  return (
-    <Link
-      href={href}
-      onClick={handleClick}
-      className={`
-        group
-        flex items-center gap-3
-        rounded-xl
-        px-4 py-3
-        text-sm font-medium
-        transition-all duration-300
-
-        ${
-          active
-            ? "border border-cyan-500/30 bg-gradient-to-r from-cyan-500/15 to-blue-500/10 text-cyan-400 shadow-[0_0_25px_rgba(34,211,238,0.15)]"
-            : "text-zinc-400 hover:border hover:border-white/10 hover:bg-white/5 hover:text-white"
-        }
-      `}
-    >
+  const content = (
+    <>
       <Icon
         size={20}
         className={`transition-all duration-300 ${
@@ -91,6 +81,28 @@ export default function NavigationItem({
       />
 
       <span>{title}</span>
+    </>
+  );
+
+  // Unimplemented routes render as a plain button, not a Link -- this
+  // is what actually stops Next.js from prefetching/navigating to a
+  // route with no page.tsx behind it (that prefetch attempt is what
+  // was showing up as "Failed to fetch" in the console).
+  if (isUnimplemented) {
+    return (
+      <button
+        type="button"
+        onClick={() => toast.info(`${title} is coming soon \ud83d\ude80`)}
+        className={className}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link href={href} className={className}>
+      {content}
     </Link>
   );
 }
