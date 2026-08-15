@@ -7,6 +7,7 @@ import { Check, X, Sparkles, Loader2 } from "lucide-react";
 import { useAuth } from "@/providers/AuthProvider";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useRazorpayCheckout } from "@/hooks/useRazorpayCheckout";
+import BackButton from "@/components/layout/BackButton";
 
 const FREE_FEATURES: { label: string; included: boolean }[] = [
   { label: "Create an account", included: true },
@@ -19,7 +20,7 @@ const FREE_FEATURES: { label: string; included: boolean }[] = [
 
 const PRO_FEATURES: string[] = [
   "Unlimited project generations",
-  "Planner, Research, Judge & Pitch Deck agents",
+  "Full 5-agent pipeline: Planner, Research, Architecture, Judge & Pitch Deck",
   "Full project editing",
   "AI suggestions",
   "Unlimited saved projects",
@@ -57,6 +58,7 @@ export default function PricingPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] px-6 py-16 text-white">
+      <div className="relative z-10 mx-auto max-w-5xl"><BackButton /></div>
       <div
         className="
           pointer-events-none absolute -top-48 left-1/2 h-[500px] w-[500px]
@@ -64,7 +66,7 @@ export default function PricingPage() {
         "
       />
 
-      <div className="relative mx-auto max-w-5xl">
+      <div className="relative mx-auto mt-8 max-w-5xl">
         <div className="text-center">
           <span className="rounded-full bg-cyan-500/10 px-4 py-2 text-sm text-cyan-400">
             Pricing

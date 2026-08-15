@@ -16,6 +16,7 @@ import {
 
 import SubscriptionCard from "@/components/billing/SubscriptionCard";
 import PaymentHistory from "@/components/billing/PaymentHistory";
+import BackButton from "@/components/layout/BackButton";
 
 
 export default function SettingsPage() {
@@ -224,6 +225,7 @@ export default function SettingsPage() {
 
 
       <div className="mx-auto max-w-4xl">
+        <BackButton />
 
 
 

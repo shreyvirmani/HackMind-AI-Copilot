@@ -50,9 +50,6 @@ export default function Logo({
             HackMind AI
           </h1>
 
-          <span className={`${s.tagline} text-xs text-zinc-400`}>
-            AI Hackathon Copilot
-          </span>
         </div>
       )}
     </Link>

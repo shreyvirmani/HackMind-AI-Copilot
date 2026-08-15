@@ -6,12 +6,16 @@ const items = [
     label: "Overview",
   },
   {
-    id: "timeline",
-    label: "Timeline",
-  },
-  {
     id: "research",
     label: "Research",
+  },
+  {
+    id: "architecture",
+    label: "Architecture",
+  },
+  {
+    id: "timeline",
+    label: "Timeline",
   },
   {
     id: "judge",

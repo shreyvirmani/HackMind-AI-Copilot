@@ -43,8 +43,9 @@ export default function Header({ title, score }: HeaderProps) {
         </h1>
 
         <p className="mt-5 max-w-4xl text-lg leading-8 text-zinc-400">
-          Your project has been planned, researched, evaluated and transformed
-          into a complete startup roadmap by multiple AI agents.
+          Your idea has been planned, researched, architected and evaluated
+          by HackMind&apos;s AI agents &mdash; and turned into a complete,
+          implementation-ready project blueprint.
         </p>
       </div>
 

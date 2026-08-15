@@ -1,10 +1,12 @@
 import {
   BrainCircuit,
   Search,
+  Layers,
   Scale,
   Presentation,
+  FileText,
   MessageSquare,
-  BarChart3,
+  Terminal,
 } from "lucide-react";
 
 const features = [
@@ -12,13 +14,19 @@ const features = [
     icon: BrainCircuit,
     title: "AI Planner",
     description:
-      "Transforms your raw idea into a structured roadmap with milestones, architecture and recommended technologies.",
+      "Transforms your raw idea into a structured roadmap with milestones, key features and recommended technologies.",
   },
   {
     icon: Search,
     title: "Research Agent",
     description:
       "Performs market analysis, competitor research and identifies trends relevant to your project.",
+  },
+  {
+    icon: Layers,
+    title: "Architecture Agent",
+    description:
+      "Designs the technical implementation \u2014 system components, database schema, API design, security and deployment.",
   },
   {
     icon: Scale,
@@ -33,16 +41,22 @@ const features = [
       "Creates investor-ready pitch decks with problem statements, solution, business model and roadmap.",
   },
   {
+    icon: FileText,
+    title: "Branded PDF Report",
+    description:
+      "Every project compiles into a single HackMind AI branded project intelligence report you can export and share.",
+  },
+  {
+    icon: Terminal,
+    title: "Starter Prompt",
+    description:
+      "Generate an engineering prompt from your report to hand to Claude Code, Cursor, Windsurf or any coding LLM.",
+  },
+  {
     icon: MessageSquare,
     title: "AI Copilot Chat",
     description:
       "Continue improving your project after generation with contextual AI conversations.",
-  },
-  {
-    icon: BarChart3,
-    title: "Project Analytics",
-    description:
-      "Track project quality, AI scores and overall progress from one unified dashboard.",
   },
 ];
 
@@ -59,9 +73,10 @@ export default function Features() {
         </h2>
 
         <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-zinc-400">
-          HackMind AI combines multiple specialized AI agents into one seamless
-          workflow that helps you build better hackathon, startup and AI
-          projects.
+          HackMind AI combines five specialized AI agents into one seamless
+          workflow that turns an idea into an implementation-ready project
+          &mdash; complete with a branded report and a starter prompt for
+          your coding LLM.
         </p>
       </div>
 

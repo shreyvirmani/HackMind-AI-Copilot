@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import Hero from "@/components/dashboard/Hero";
 import PromptComposer from "@/components/dashboard/PromptComposer";
 import QuickTemplates from "@/components/dashboard/QuickTemplates";
-import RecentProjects from "@/components/dashboardWorkspace/RecentProjects";
 
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -22,6 +21,14 @@ export default function DashboardPage() {
       router.replace("/login");
     }
   }, [loading, user, router]);
+
+  useEffect(() => {
+    const selectedIdea = sessionStorage.getItem("hackmind-selected-idea");
+    if (selectedIdea) {
+      setTemplatePrompt(selectedIdea);
+      sessionStorage.removeItem("hackmind-selected-idea");
+    }
+  }, []);
 
   if (loading) {
     return (
@@ -242,46 +249,6 @@ export default function DashboardPage() {
         <QuickTemplates onSelectTemplate={setTemplatePrompt} />
       </section>
 
-      {/* Recent Projects */}
-
-      <section
-        className="
-          rounded-3xl
-          border
-          border-white/10
-          bg-white/[0.03]
-          p-6
-          backdrop-blur-xl
-        "
-      >
-        <div
-          className="
-            mb-6
-          "
-        >
-          <h2
-            className="
-              text-xl
-              font-semibold
-              text-white
-            "
-          >
-            Recent Projects
-          </h2>
-
-          <p
-            className="
-              mt-1
-              text-sm
-              text-zinc-400
-            "
-          >
-            Continue building and improving your AI-powered ideas.
-          </p>
-        </div>
-
-        <RecentProjects />
-      </section>
     </div>
   );
 }

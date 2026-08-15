@@ -44,10 +44,10 @@ export default function DashboardPreview() {
               {[
                 "AI-generated roadmap",
                 "Market research reports",
+                "System architecture design",
                 "Judge evaluation",
                 "Pitch deck generation",
-                "Interactive AI Chat",
-                "Project analytics",
+                "Branded PDF & starter prompt",
               ].map((item) => (
                 <div key={item} className="flex items-center gap-4">
                   <CheckCircle2 size={20} className="text-green-400" />
@@ -91,7 +91,7 @@ export default function DashboardPreview() {
                 </p>
 
                 <p className="mt-1 font-semibold text-white">
-                  Planner • Research • Judge • Pitch
+                  Planner • Research • Architecture • Judge • Pitch
                 </p>
               </div>
             </div>

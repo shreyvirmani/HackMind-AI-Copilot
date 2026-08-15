@@ -15,8 +15,6 @@ import {
   BookOpen,
 } from "lucide-react";
 
-import { toast } from "sonner";
-
 const icons = {
   Home,
   Sparkles,
@@ -33,7 +31,7 @@ const icons = {
 // there's one place to update (delete the entry here) once a route
 // actually ships -- it'll automatically start rendering as a real
 // Link again.
-const UNIMPLEMENTED_ROUTES = new Set(["/ideas", "/team"]);
+const UNIMPLEMENTED_ROUTES = new Set<string>();
 
 interface NavigationItemProps {
   title: string;
@@ -83,22 +81,6 @@ export default function NavigationItem({
       <span>{title}</span>
     </>
   );
-
-  // Unimplemented routes render as a plain button, not a Link -- this
-  // is what actually stops Next.js from prefetching/navigating to a
-  // route with no page.tsx behind it (that prefetch attempt is what
-  // was showing up as "Failed to fetch" in the console).
-  if (isUnimplemented) {
-    return (
-      <button
-        type="button"
-        onClick={() => toast.info(`${title} is coming soon \ud83d\ude80`)}
-        className={className}
-      >
-        {content}
-      </button>
-    );
-  }
 
   return (
     <Link href={href} className={className}>

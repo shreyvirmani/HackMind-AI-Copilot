@@ -25,9 +25,9 @@ export const navigation = [
   },
 
   {
-    title: "Team Workspace",
-    href: "/team",
-    icon: "Users",
+    title: "My Projects",
+    href: "/my-projects",
+    icon: "FolderKanban",
   },
 
   {

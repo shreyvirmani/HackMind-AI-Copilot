@@ -12,7 +12,9 @@ import Judge from "@/components/dashboardWorkspace/Judge";
 import Timeline from "@/components/dashboardWorkspace/Timeline";
 import Research from "@/components/dashboardWorkspace/Research";
 import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
+import Architecture from "@/components/dashboardWorkspace/Architecture";
 import FloatingChat from "@/components/ai-chat/FloatingChat";
+import BackButton from "@/components/layout/BackButton";
 
 export default function ProjectPage() {
   const params = useParams();
@@ -26,6 +28,8 @@ export default function ProjectPage() {
   const [error, setError] = useState("");
 
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [promptLoading, setPromptLoading] = useState(false);
+  const [bootstrapPrompt, setBootstrapPrompt] = useState("");
 
   async function loadProject() {
     if (!projectId) return;
@@ -62,32 +66,50 @@ export default function ProjectPage() {
       const response = await authFetch(`/projects/${projectId}/pdf`);
 
       if (!response.ok) {
-        throw new Error("Failed to generate PDF report");
+        let message = "Failed to generate PDF report";
+        try {
+          const data = await response.json();
+          const detail = data.detail ?? data.message;
+          if (typeof detail === "string") {
+            message = detail;
+          } else if (detail) {
+            message = JSON.stringify(detail);
+          }
+        } catch {
+          message = response.statusText || message;
+        }
+        throw new Error(message);
       }
 
       const blob = await response.blob();
-
       const url = window.URL.createObjectURL(blob);
-
       const link = document.createElement("a");
-
       link.href = url;
-
       link.download = `${project.project_title || "HackMind_Report"}.pdf`;
-
       document.body.appendChild(link);
-
       link.click();
-
       link.remove();
-
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error("PDF Error:", err);
-
       alert(err.message || "Failed to generate report");
     } finally {
       setPdfLoading(false);
+    }
+  }
+
+  async function generateBootstrapPrompt() {
+    if (!projectId) return;
+
+    try {
+      setPromptLoading(true);
+      const response = await authFetch(`/projects/${projectId}/bootstrap-prompt`);
+      if (!response.ok) throw new Error("Failed to generate starter prompt");
+      setBootstrapPrompt(await response.text());
+    } catch (err: any) {
+      alert(err.message || "Failed to generate starter prompt");
+    } finally {
+      setPromptLoading(false);
     }
   }
 
@@ -122,6 +144,7 @@ export default function ProjectPage() {
   return (
     <main className="min-h-screen bg-[#07090f] px-6 py-8">
       <div className="mx-auto max-w-7xl space-y-8">
+        <BackButton fallback="/dashboard" />
         <div className="space-y-6">
           <Header
             title={
@@ -201,6 +224,10 @@ export default function ProjectPage() {
           <Research research={project.research ?? {}} />
         </section>
 
+        <section id="architecture">
+          <Architecture architecture={project.architecture ?? {}} />
+        </section>
+
         {/* Timeline */}
 
         <section id="timeline">
@@ -217,6 +244,14 @@ export default function ProjectPage() {
 
         <section id="pitch">
           <PitchDeck pitch={project.pitch_deck ?? {}} />
+        </section>
+
+        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div><h2 className="text-xl font-semibold text-white">Starter Prompt</h2><p className="mt-1 text-sm text-zinc-400">Generate a complete implementation prompt from this project.</p></div>
+            <button type="button" onClick={generateBootstrapPrompt} disabled={promptLoading} className="rounded-xl bg-cyan-500 px-4 py-2 font-medium text-black disabled:opacity-60">{promptLoading ? "Generating..." : "Generate Starter Prompt"}</button>
+          </div>
+          {bootstrapPrompt && <div className="mt-5 space-y-3"><textarea readOnly value={bootstrapPrompt} rows={14} className="w-full resize-y rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-zinc-200" /><button type="button" onClick={() => navigator.clipboard.writeText(bootstrapPrompt)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white hover:bg-white/10">Copy</button></div>}
         </section>
       </div>
 

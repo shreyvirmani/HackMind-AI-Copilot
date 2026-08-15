@@ -7,6 +7,7 @@ export type AgentStatus = "waiting" | "running" | "completed";
 interface WorkflowState {
   planner: AgentStatus;
   research: AgentStatus;
+  architecture: AgentStatus;
   judge: AgentStatus;
   pitch: AgentStatus;
 
@@ -20,6 +21,7 @@ interface WorkflowState {
 const DEFAULT_STATE: WorkflowState = {
   planner: "waiting",
   research: "waiting",
+  architecture: "waiting",
   judge: "waiting",
   pitch: "waiting",
 
@@ -89,6 +91,22 @@ export function useWorkflowSocket() {
           setState((prev) => ({
             ...prev,
             research: "completed",
+          }));
+
+          break;
+
+        case "architecture_started":
+          setState((prev) => ({
+            ...prev,
+            architecture: "running",
+          }));
+
+          break;
+
+        case "architecture_completed":
+          setState((prev) => ({
+            ...prev,
+            architecture: "completed",
           }));
 
           break;

@@ -40,10 +40,11 @@ export default function Hero() {
           </h1>
 
           <p className="mt-8 max-w-xl text-lg leading-8 text-zinc-400">
-            Transform a single startup idea into a complete hackathon-ready
-            project. Planner, Research, Judge and Pitch AI agents work together
-            to generate roadmaps, market research, technical architecture and
-            investor-ready documentation.
+            Turn a single startup or project idea into an
+            implementation-ready blueprint. Planner, Research,
+            Architecture, Judge and Pitch Deck agents work together to
+            produce a complete HackMind AI branded report &mdash; plus a
+            starter prompt you can hand straight to a coding LLM.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-5">
@@ -66,13 +67,13 @@ export default function Hero() {
           {/* Stats */}
 
           <div className="mt-14 grid grid-cols-2 gap-8 sm:grid-cols-4">
-            <Stat number="4+" label="AI Agents" />
+            <Stat number="5" label="AI Agents" />
 
             <Stat number="90%" label="Faster Planning" />
 
-            <Stat number="50+" label="Project Templates" />
+            <Stat number="1" label="Branded PDF Report" />
 
-            <Stat number="Free" label="Beta Access" />
+            <Stat number="1-Click" label="Starter Prompt" />
           </div>
         </div>
 
@@ -129,7 +130,7 @@ export default function Hero() {
 
               <Card title="AI Score" value="9.4/10" />
 
-              <Card title="Research" value="Complete" />
+              <Card title="Architecture" value="Ready" />
 
               <Card title="AI Chat" value="Active" />
             </div>
@@ -144,8 +145,8 @@ export default function Hero() {
               </div>
 
               <p className="mt-3 text-sm leading-7 text-zinc-400">
-                Planner, Research, Judge and Pitch AI agents successfully
-                collaborated to build your project.
+                Planner, Research, Architecture, Judge and Pitch agents
+                successfully collaborated to build your project report.
               </p>
             </div>
 
@@ -159,11 +160,11 @@ export default function Hero() {
 
                 <div>✓ Market research completed</div>
 
+                <div>✓ System architecture designed</div>
+
                 <div>✓ Judge score: 9.4 / 10</div>
 
                 <div>✓ Pitch deck prepared</div>
-
-                <div>✓ AI Chat ready</div>
               </div>
             </div>
           </div>

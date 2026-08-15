@@ -188,8 +188,8 @@ export default function Hero() {
           {[
             {
               icon: BrainCircuit,
-              title: "4 AI Agents",
-              desc: "Plan, research, judge & pitch",
+              title: "5 AI Agents",
+              desc: "Plan, research, architect, judge & pitch",
             },
 
             {

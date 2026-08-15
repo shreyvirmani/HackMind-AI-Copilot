@@ -1,4 +1,11 @@
-import { Lightbulb, BrainCircuit, Sparkles, Rocket } from "lucide-react";
+import {
+  Lightbulb,
+  BrainCircuit,
+  Layers,
+  Scale,
+  FileText,
+  Terminal,
+} from "lucide-react";
 
 const steps = [
   {
@@ -9,17 +16,27 @@ const steps = [
   {
     icon: BrainCircuit,
     title: "AI Agents Collaborate",
-    text: "Planner, Research, Judge and Pitch agents work together automatically.",
+    text: "Planner, Research, Architecture, Judge and Pitch agents work together automatically.",
   },
   {
-    icon: Sparkles,
-    title: "Generate Complete Project",
-    text: "Receive roadmap, market research, evaluation and investor-ready pitch deck.",
+    icon: Layers,
+    title: "Get a Technical Blueprint",
+    text: "Receive a roadmap, market research, and a full system architecture \u2014 database, APIs, stack and deployment.",
   },
   {
-    icon: Rocket,
-    title: "Keep Building",
-    text: "Refine your project with AI Chat, analytics and continuous improvements.",
+    icon: Scale,
+    title: "Critical Evaluation",
+    text: "A Judge agent scores feasibility and risk, then an investor-ready pitch deck is generated.",
+  },
+  {
+    icon: FileText,
+    title: "Complete Project Report",
+    text: "Everything is compiled into one HackMind AI branded PDF you can export and share.",
+  },
+  {
+    icon: Terminal,
+    title: "Generate a Starter Prompt",
+    text: "Get an engineering prompt built from your report, ready to hand to Claude Code, Cursor, Windsurf or any coding LLM.",
   },
 ];
 
@@ -37,21 +54,18 @@ export default function HowItWorks() {
           </h2>
 
           <p className="mx-auto mt-6 max-w-3xl text-lg text-zinc-400">
-            Four intelligent AI agents collaborate to transform a simple idea
-            into a complete, polished project.
+            A specialized AI agent pipeline turns a single idea into an
+            implementation-ready project &mdash; report, architecture and
+            starter prompt included.
           </p>
         </div>
 
-        <div className="mt-24 grid gap-10 lg:grid-cols-4">
+        <div className="mt-24 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((step, index) => {
             const Icon = step.icon;
 
             return (
               <div key={step.title} className="relative">
-                {index !== steps.length - 1 && (
-                  <div className="absolute left-24 top-10 hidden h-[2px] w-full bg-gradient-to-r from-cyan-500/50 to-transparent lg:block" />
-                )}
-
                 <div
                   className="
                     relative

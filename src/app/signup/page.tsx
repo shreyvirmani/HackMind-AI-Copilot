@@ -8,6 +8,7 @@ import { signUp } from "@/lib/supabase/auth";
 import { toast } from "sonner";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import Logo from "@/components/common/Logo";
+import BackButton from "@/components/layout/BackButton";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -38,7 +39,8 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#07090f] px-6">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#07090f] px-6">
+      <div className="absolute left-6 top-6"><BackButton fallback="/" /></div>
       <div className="mb-8">
         <Logo size="md" href="/" />
       </div>
