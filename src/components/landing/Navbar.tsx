@@ -2,14 +2,28 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Logo from "@/components/common/Logo";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-black/30 backdrop-blur-2xl">
+    <header
+      className={`fixed left-0 right-0 top-0 z-50 border-b transition-all duration-500 ${
+        scrolled
+          ? "border-white/10 bg-black/60 backdrop-blur-2xl shadow-lg shadow-black/20"
+          : "border-white/0 bg-black/10 backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
         {/* Logo */}
         <Logo size="md" href="/" />
@@ -35,6 +49,13 @@ export default function Navbar() {
             className="text-zinc-400 transition hover:text-white"
           >
             AI Agents
+          </a>
+
+          <a
+            href="#pricing"
+            className="text-zinc-400 transition hover:text-white"
+          >
+            Pricing
           </a>
 
           <a
@@ -105,6 +126,14 @@ export default function Navbar() {
               onClick={() => setOpen(false)}
             >
               AI Agents
+            </a>
+
+            <a
+              href="#pricing"
+              className="py-3"
+              onClick={() => setOpen(false)}
+            >
+              Pricing
             </a>
 
             <a
