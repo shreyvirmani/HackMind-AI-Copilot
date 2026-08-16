@@ -78,9 +78,12 @@ export default function WorkflowSection() {
           </p>
         </Reveal>
 
-        <div className="mt-20 grid gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          {/* Core anchor, hidden on small screens to save space/perf */}
-          <Reveal direction="right" className="hidden justify-self-center lg:flex">
+        <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+          {/* Core anchor -- visible on every breakpoint. HackMindCore
+              already fits itself to the viewport on mobile, so this
+              renders as a compact, still-fully-3D version rather than
+              being hidden outright. */}
+          <Reveal direction="right" className="flex justify-center lg:justify-self-center">
             <HackMindCore
               nodes={CORE_NODES}
               size={340}

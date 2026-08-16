@@ -60,7 +60,10 @@ const AGENTS = [
 ];
 
 export default function AgentsSection() {
-  const [hovered, setHovered] = useState<number | null>(null);
+  // As with ProblemSection: tap sets a "pinned" active card on touch
+  // devices, hover still drives it on desktop -- so the glow/lift
+  // treatment isn't a desktop-only effect.
+  const [active, setActive] = useState<number | null>(null);
 
   return (
     <section id="agents" className="relative mx-auto max-w-7xl px-6 py-28 sm:py-32">
@@ -81,24 +84,30 @@ export default function AgentsSection() {
       <div className="mt-20 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {AGENTS.map((agent, i) => {
           const Icon = agent.icon;
-          const isHovered = hovered === i;
+          const isActive = active === i;
 
           return (
             <Reveal key={agent.title} delay={(i % 4) * 0.08}>
-              <motion.div
-                onHoverStart={() => setHovered(i)}
-                onHoverEnd={() => setHovered(null)}
-                animate={{ y: isHovered ? -6 : 0 }}
+              <motion.button
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive((prev) => (prev === i ? null : i))}
+                onHoverStart={() => setActive(i)}
+                onHoverEnd={() =>
+                  setActive((prev) => (prev === i ? null : prev))
+                }
+                whileTap={{ scale: 0.98 }}
+                animate={{ y: isActive ? -6 : 0 }}
                 transition={{ duration: 0.3 }}
-                className={`group relative h-full rounded-3xl border p-7 backdrop-blur-xl transition-colors duration-300 ${
-                  isHovered
+                className={`relative h-full w-full rounded-3xl border p-7 text-left backdrop-blur-xl transition-colors duration-300 ${
+                  isActive
                     ? "border-cyan-400/40 bg-white/[0.06]"
                     : "border-white/10 bg-white/[0.03]"
                 }`}
               >
                 <div
                   className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${agent.color} transition-shadow duration-300 ${
-                    isHovered ? "shadow-[0_0_30px_-4px_rgba(56,189,248,0.6)]" : ""
+                    isActive ? "shadow-[0_0_30px_-4px_rgba(56,189,248,0.6)]" : ""
                   }`}
                 >
                   <Icon className="text-white" size={26} />
@@ -114,10 +123,10 @@ export default function AgentsSection() {
                 {/* Connection line hint to the core */}
                 <div
                   className={`mt-5 h-px w-full bg-gradient-to-r from-cyan-400/60 to-transparent transition-opacity duration-300 ${
-                    isHovered ? "opacity-100" : "opacity-0"
+                    isActive ? "opacity-100" : "opacity-0"
                   }`}
                 />
-              </motion.div>
+              </motion.button>
             </Reveal>
           );
         })}
