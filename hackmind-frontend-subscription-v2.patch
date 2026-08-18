@@ -1,0 +1,1394 @@
+diff --git a/src/app/(dashboard)/ideas/page.tsx b/src/app/(dashboard)/ideas/page.tsx
+index 3ec84ef..2a27a20 100644
+--- a/src/app/(dashboard)/ideas/page.tsx
++++ b/src/app/(dashboard)/ideas/page.tsx
+@@ -1,16 +1,151 @@
+ "use client";
+ 
+ import { useState } from "react";
+-import { ArrowRight, Loader2, Sparkles } from "lucide-react";
++import { ArrowRight, Loader2, Sparkles, Lock } from "lucide-react";
+ import { toast } from "sonner";
++
+ import BackButton from "@/components/layout/BackButton";
+-import { generateIdeas } from "@/services/ideas";
++import FeatureLock from "@/components/billing/FeatureLock";
++import { useSubscription } from "@/hooks/useSubscription";
++import { generateIdeas, type ProjectIdea } from "@/services/ideas";
+ 
+ export default function IdeasPage() {
++  const { subscription } = useSubscription();
+   const [context, setContext] = useState("");
+-  const [ideas, setIdeas] = useState<any[]>([]);
++  const [ideas, setIdeas] = useState<ProjectIdea[]>([]);
+   const [loading, setLoading] = useState(false);
+-  async function handleGenerate() { setLoading(true); try { setIdeas(await generateIdeas(context)); } catch (error: any) { toast.error(error?.message || "Could not generate ideas"); } finally { setLoading(false); } }
+-  function selectIdea(idea: any) { sessionStorage.setItem("hackmind-selected-idea", idea.solution ? `${idea.title}: ${idea.solution}` : idea.description); window.location.href = "/dashboard"; }
+-  return <div className="space-y-8"><BackButton /><div><p className="text-sm uppercase tracking-widest text-cyan-400">HackMind AI</p><h1 className="mt-2 text-4xl font-bold text-white">Idea Generator</h1><p className="mt-2 max-w-2xl text-zinc-400">Generate five buildable ideas, compare them, then send your choice directly to the project builder.</p></div><div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6"><textarea value={context} onChange={(event) => setContext(event.target.value)} rows={5} placeholder="Example: AI + college students + productivity..." className="w-full resize-none rounded-2xl border border-white/10 bg-black/30 p-5 text-white outline-none focus:border-cyan-500/40" /><button onClick={handleGenerate} disabled={loading} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 font-semibold text-white disabled:opacity-60">{loading ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />}{loading ? "Generating..." : "Generate 5 Ideas"}</button></div>{ideas.length > 0 && <div className="grid gap-5 lg:grid-cols-2">{ideas.map((idea, index) => <button key={index} onClick={() => selectIdea(idea)} className="group rounded-3xl border border-white/10 bg-[#0d1117] p-6 text-left transition hover:-translate-y-1 hover:border-cyan-400/40"><div className="flex items-start justify-between gap-4"><span className="rounded-lg bg-cyan-400/10 px-2 py-1 text-xs text-cyan-300">IDEA {index + 1}</span><ArrowRight size={18} className="text-zinc-600 transition group-hover:text-cyan-400" /></div><h2 className="mt-4 text-xl font-bold text-white">{idea.title}</h2><p className="mt-2 text-sm text-cyan-300">{idea.description}</p><p className="mt-4 text-sm leading-6 text-zinc-400">{idea.solution}</p><div className="mt-5 flex flex-wrap gap-2">{(idea.mvp_features ?? []).map((feature: string) => <span key={feature} className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400">{feature}</span>)}</div><p className="mt-5 text-xs font-medium text-cyan-400">Click to use this idea →</p></button>)}</div>}</div>;
++
++  async function handleGenerate() {
++    setLoading(true);
++    try {
++      setIdeas(await generateIdeas(context));
++    } catch (error) {
++      toast.error(
++        error instanceof Error ? error.message : "Could not generate ideas",
++      );
++    } finally {
++      setLoading(false);
++    }
++  }
++
++  function selectIdea(idea: ProjectIdea) {
++    sessionStorage.setItem(
++      "hackmind-selected-idea",
++      idea.solution ? `${idea.title}: ${idea.solution}` : idea.description,
++    );
++    window.location.href = "/dashboard";
++  }
++
++  // The backend independently enforces this on /ideas/generate (402
++  // if not Pro/Max) -- this client-side check just avoids letting a
++  // Basic user fill out the whole form before finding that out.
++  const unlocked = subscription?.can_generate_ideas ?? false;
++
++  return (
++    <div className="space-y-8">
++      <BackButton />
++      <div>
++        <p className="text-sm uppercase tracking-widest text-cyan-400">
++          HackMind AI
++        </p>
++        <h1 className="mt-2 text-4xl font-bold text-white">Idea Generator</h1>
++        <p className="mt-2 max-w-2xl text-zinc-400">
++          Generate five buildable ideas, compare them, then send your choice
++          directly to the project builder.
++        </p>
++      </div>
++
++      <FeatureLock
++        unlocked={unlocked}
++        featureName="Idea Generator"
++        requiredPlan="pro"
++        className="flex flex-col items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] p-10 text-center transition hover:border-cyan-400/30"
++        lockedFallback={
++          <>
++            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600">
++              <Lock size={24} className="text-white" />
++            </div>
++            <div>
++              <p className="font-semibold text-white">
++                Idea Generator is a Pro feature
++              </p>
++              <p className="mt-1 text-sm text-zinc-500">
++                Upgrade to Pro or Max to generate ideas from a prompt.
++              </p>
++            </div>
++            <span className="flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-1 text-xs font-semibold text-cyan-300">
++              <Lock size={12} />
++              Pro
++            </span>
++          </>
++        }
++      >
++        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
++          <textarea
++            value={context}
++            onChange={(event) => setContext(event.target.value)}
++            rows={5}
++            placeholder="Example: AI + college students + productivity..."
++            className="w-full resize-none rounded-2xl border border-white/10 bg-black/30 p-5 text-white outline-none focus:border-cyan-500/40"
++          />
++          <button
++            onClick={handleGenerate}
++            disabled={loading}
++            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 font-semibold text-white disabled:opacity-60"
++          >
++            {loading ? (
++              <Loader2 className="animate-spin" size={18} />
++            ) : (
++              <Sparkles size={18} />
++            )}
++            {loading ? "Generating..." : "Generate 5 Ideas"}
++          </button>
++        </div>
++
++        {ideas.length > 0 && (
++          <div className="grid gap-5 lg:grid-cols-2">
++            {ideas.map((idea, index) => (
++              <button
++                key={index}
++                onClick={() => selectIdea(idea)}
++                className="group rounded-3xl border border-white/10 bg-[#0d1117] p-6 text-left transition hover:-translate-y-1 hover:border-cyan-400/40"
++              >
++                <div className="flex items-start justify-between gap-4">
++                  <span className="rounded-lg bg-cyan-400/10 px-2 py-1 text-xs text-cyan-300">
++                    IDEA {index + 1}
++                  </span>
++                  <ArrowRight
++                    size={18}
++                    className="text-zinc-600 transition group-hover:text-cyan-400"
++                  />
++                </div>
++                <h2 className="mt-4 text-xl font-bold text-white">
++                  {idea.title}
++                </h2>
++                <p className="mt-2 text-sm text-cyan-300">
++                  {idea.description}
++                </p>
++                <p className="mt-4 text-sm leading-6 text-zinc-400">
++                  {idea.solution}
++                </p>
++                <div className="mt-5 flex flex-wrap gap-2">
++                  {(idea.mvp_features ?? []).map((feature: string) => (
++                    <span
++                      key={feature}
++                      className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400"
++                    >
++                      {feature}
++                    </span>
++                  ))}
++                </div>
++                <p className="mt-5 text-xs font-medium text-cyan-400">
++                  Click to use this idea →
++                </p>
++              </button>
++            ))}
++          </div>
++        )}
++      </FeatureLock>
++    </div>
++  );
+ }
+diff --git a/src/app/pricing/page.tsx b/src/app/pricing/page.tsx
+index 35f90cb..c5a8d58 100644
+--- a/src/app/pricing/page.tsx
++++ b/src/app/pricing/page.tsx
+@@ -2,32 +2,46 @@
+ 
+ import { useEffect } from "react";
+ import { useRouter } from "next/navigation";
+-import { Check, X, Sparkles, Loader2 } from "lucide-react";
++import { Check, X, Sparkles, Gem, Loader2 } from "lucide-react";
+ 
+ import { useAuth } from "@/providers/AuthProvider";
+ import { useSubscription } from "@/hooks/useSubscription";
+ import { useRazorpayCheckout } from "@/hooks/useRazorpayCheckout";
+ import BackButton from "@/components/layout/BackButton";
+ 
+-const FREE_FEATURES: { label: string; included: boolean }[] = [
++const BASIC_FEATURES: { label: string; included: boolean }[] = [
+   { label: "Create an account", included: true },
+   { label: "3 project generations / week", included: true },
+   { label: "View generated projects", included: true },
+   { label: "Save your projects", included: true },
++  { label: "Planner, Research, Judge & Pitch Deck agents", included: true },
++  { label: "Idea Generator", included: false },
++  { label: "Architecture Agent", included: false },
+   { label: "PDF export", included: false },
++  { label: "LLM Prompt Generator", included: false },
+   { label: "AI suggestions & project editing", included: false },
+ ];
+ 
+ const PRO_FEATURES: string[] = [
+-  "Unlimited project generations",
+-  "Full 5-agent pipeline: Planner, Research, Architecture, Judge & Pitch Deck",
+-  "Full project editing",
+-  "AI suggestions",
+-  "Unlimited saved projects",
++  "15 project generations / week",
++  "Idea Generator",
++  "Architecture Agent",
+   "Premium PDF export",
+-  "Future updates included",
++  "LLM Prompt Generator",
++  "Apply AI Suggestions",
++  "Full project editing",
++  "All core agents",
++];
++
++const MAX_FEATURES: string[] = [
++  "Unlimited project generations",
++  "Everything in Pro",
++  "All premium capabilities",
++  "Priority on future features",
+ ];
+ 
++type PlanId = "free" | "pro" | "max";
++
+ export default function PricingPage() {
+   const router = useRouter();
+   const { user, loading: authLoading } = useAuth();
+@@ -46,7 +60,7 @@ export default function PricingPage() {
+     }
+   }, [authLoading, user, router]);
+ 
+-  const isPro = subscription?.is_pro;
++  const currentPlan: PlanId = (subscription?.plan as PlanId) ?? "free";
+ 
+   if (authLoading || subLoading) {
+     return (
+@@ -56,9 +70,29 @@ export default function PricingPage() {
+     );
+   }
+ 
++  function proButtonLabel() {
++    if (checkoutLoading) return "Opening checkout...";
++    if (currentPlan === "pro") return "Current Plan";
++    if (currentPlan === "max") return "Included in Max";
++    return "Upgrade to Pro";
++  }
++
++  function maxButtonLabel() {
++    if (checkoutLoading) return "Opening checkout...";
++    if (currentPlan === "max") return "Current Plan";
++    if (currentPlan === "pro") return "Upgrade to Max";
++    return "Upgrade to Max";
++  }
++
++  const proButtonDisabled =
++    checkoutLoading || currentPlan === "pro" || currentPlan === "max";
++  const maxButtonDisabled = checkoutLoading || currentPlan === "max";
++
+   return (
+     <main className="relative min-h-screen overflow-hidden bg-[#050505] px-6 py-16 text-white">
+-      <div className="relative z-10 mx-auto max-w-5xl"><BackButton /></div>
++      <div className="relative z-10 mx-auto max-w-6xl">
++        <BackButton />
++      </div>
+       <div
+         className="
+           pointer-events-none absolute -top-48 left-1/2 h-[500px] w-[500px]
+@@ -66,7 +100,7 @@ export default function PricingPage() {
+         "
+       />
+ 
+-      <div className="relative mx-auto mt-8 max-w-5xl">
++      <div className="relative mx-auto mt-8 max-w-6xl">
+         <div className="text-center">
+           <span className="rounded-full bg-cyan-500/10 px-4 py-2 text-sm text-cyan-400">
+             Pricing
+@@ -77,15 +111,15 @@ export default function PricingPage() {
+           </h1>
+ 
+           <p className="mx-auto mt-4 max-w-xl text-zinc-400">
+-            Try HackMind AI free. Upgrade to Pro whenever you&apos;re ready to
+-            build without limits.
++            Try HackMind AI free. Upgrade whenever you&apos;re ready to build
++            without limits.
+           </p>
+         </div>
+ 
+-        <div className="mt-16 grid gap-6 md:grid-cols-2">
+-          {/* Free plan */}
++        <div className="mt-16 grid gap-6 lg:grid-cols-3">
++          {/* Basic plan */}
+           <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-xl">
+-            <h2 className="text-lg font-semibold text-zinc-300">Free</h2>
++            <h2 className="text-lg font-semibold text-zinc-300">Basic</h2>
+             <p className="mt-2 text-4xl font-bold">
+               &#8377;0
+               <span className="text-base font-normal text-zinc-500">
+@@ -99,7 +133,7 @@ export default function PricingPage() {
+             </p>
+ 
+             <ul className="mt-8 space-y-4">
+-              {FREE_FEATURES.map((f) => (
++              {BASIC_FEATURES.map((f) => (
+                 <li key={f.label} className="flex items-start gap-3 text-sm">
+                   {f.included ? (
+                     <Check
+@@ -110,7 +144,7 @@ export default function PricingPage() {
+                     <X size={18} className="mt-0.5 shrink-0 text-zinc-600" />
+                   )}
+                   <span
+-                    className={f.included ? "text-zinc-200" : "text-zinc-600"}
++                    className={f.included ? "text-zinc-200" : "text-zinc-600 line-through"}
+                   >
+                     {f.label}
+                   </span>
+@@ -119,14 +153,19 @@ export default function PricingPage() {
+             </ul>
+ 
+             <div className="mt-8 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-zinc-400">
+-              {subLoading
+-                ? "Loading your usage..."
+-                : isPro
+-                  ? "You're on Pro \u2014 no Free-plan limits apply."
+-                  : `${subscription?.generations_used ?? 0} / ${
+-                      subscription?.generations_limit ?? 3
+-                    } generations used this week`}
++              {currentPlan === "free"
++                ? `${subscription?.generations_used ?? 0} / ${
++                    subscription?.generations_limit ?? 3
++                  } generations used this week`
++                : "You're above Basic \u2014 no Basic-plan limits apply."}
+             </div>
++
++            <button
++              disabled
++              className="mt-4 w-full cursor-not-allowed rounded-xl border border-white/10 px-6 py-3 text-center font-semibold text-zinc-500"
++            >
++              {currentPlan === "free" ? "Current Plan" : "Basic"}
++            </button>
+           </div>
+ 
+           {/* Pro plan */}
+@@ -154,7 +193,7 @@ export default function PricingPage() {
+             </p>
+ 
+             <p className="mt-4 text-sm text-zinc-400">
+-              Everything HackMind AI can do, with no artificial limits.
++              15 generations/week and every premium capability.
+             </p>
+ 
+             <ul className="mt-8 space-y-4">
+@@ -167,8 +206,8 @@ export default function PricingPage() {
+             </ul>
+ 
+             <button
+-              onClick={() => startCheckout(1)}
+-              disabled={isPro || checkoutLoading || subLoading}
++              onClick={() => startCheckout("pro", 1)}
++              disabled={proButtonDisabled}
+               className="
+                 mt-8 flex w-full items-center justify-center gap-2 rounded-xl
+                 bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3
+@@ -176,16 +215,67 @@ export default function PricingPage() {
+                 disabled:cursor-not-allowed disabled:opacity-60
+               "
+             >
+-              {checkoutLoading ? (
+-                <>
+-                  <Loader2 size={18} className="animate-spin" />
+-                  Opening checkout...
+-                </>
+-              ) : isPro ? (
+-                "You're already Pro"
+-              ) : (
+-                "Upgrade to Pro"
++              {checkoutLoading && (
++                <Loader2 size={18} className="animate-spin" />
++              )}
++              {proButtonLabel()}
++            </button>
++
++            <p className="mt-3 text-center text-xs text-zinc-500">
++              Secure checkout via Razorpay. Cancel anytime.
++            </p>
++          </div>
++
++          {/* Max plan */}
++          <div
++            className="
++              relative overflow-hidden rounded-3xl border border-violet-500/40
++              bg-gradient-to-br from-fuchsia-600/10 via-violet-600/10 to-purple-600/10
++              p-8 backdrop-blur-xl
++            "
++          >
++            <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
++              Max <Gem size={16} className="text-violet-300" />
++            </h2>
++
++            <p className="mt-2 text-4xl font-bold">
++              &#8377;299
++              <span className="text-base font-normal text-zinc-400">
++                {" "}
++                / month
++              </span>
++            </p>
++
++            <p className="mt-4 text-sm text-zinc-400">
++              No limits, ever. Built for teams who ship constantly.
++            </p>
++
++            <ul className="mt-8 space-y-4">
++              {MAX_FEATURES.map((label) => (
++                <li key={label} className="flex items-start gap-3 text-sm">
++                  <Check
++                    size={18}
++                    className="mt-0.5 shrink-0 text-violet-300"
++                  />
++                  <span className="text-zinc-100">{label}</span>
++                </li>
++              ))}
++            </ul>
++
++            <button
++              onClick={() => startCheckout("max", 1)}
++              disabled={maxButtonDisabled}
++              className="
++                mt-8 flex w-full items-center justify-center gap-2 rounded-xl
++                bg-gradient-to-r from-fuchsia-500 to-violet-600 px-6 py-3
++                font-semibold text-white transition-all hover:scale-[1.02]
++                disabled:cursor-not-allowed disabled:opacity-60
++              "
++            >
++              {checkoutLoading && (
++                <Loader2 size={18} className="animate-spin" />
+               )}
++              {maxButtonLabel()}
+             </button>
+ 
+             <p className="mt-3 text-center text-xs text-zinc-500">
+diff --git a/src/app/projects/[id]/page.tsx b/src/app/projects/[id]/page.tsx
+index 2fb73e5..4bcf0f5 100644
+--- a/src/app/projects/[id]/page.tsx
++++ b/src/app/projects/[id]/page.tsx
+@@ -2,8 +2,11 @@
+ 
+ import { useEffect, useState } from "react";
+ import { useParams } from "next/navigation";
++import { Lock } from "lucide-react";
+ 
+ import { authFetch } from "@/lib/authFetch";
++import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
++import { useSubscription } from "@/hooks/useSubscription";
+ 
+ import Header from "@/components/dashboardWorkspace/Header";
+ import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
+@@ -15,9 +18,12 @@ import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
+ import Architecture from "@/components/dashboardWorkspace/Architecture";
+ import FloatingChat from "@/components/ai-chat/FloatingChat";
+ import BackButton from "@/components/layout/BackButton";
++import UpgradeModal from "@/components/billing/UpgradeModal";
+ 
+ export default function ProjectPage() {
+   const params = useParams();
++  const { handleApiError } = useApiErrorHandler();
++  const { subscription } = useSubscription();
+ 
+   const projectId = Array.isArray(params.id) ? params.id[0] : params.id;
+ 
+@@ -30,6 +36,9 @@ export default function ProjectPage() {
+   const [pdfLoading, setPdfLoading] = useState(false);
+   const [promptLoading, setPromptLoading] = useState(false);
+   const [bootstrapPrompt, setBootstrapPrompt] = useState("");
++  const [upgradeModal, setUpgradeModal] = useState<
++    null | "pdf" | "prompt"
++  >(null);
+ 
+   async function loadProject() {
+     if (!projectId) return;
+@@ -60,12 +69,25 @@ export default function ProjectPage() {
+   async function downloadReport() {
+     if (!projectId) return;
+ 
++    // Client-side check just avoids the round-trip for a user we
++    // already know is locked out -- the backend enforces this
++    // independently on /projects/{id}/pdf regardless.
++    if (subscription && !subscription.can_export_pdf) {
++      setUpgradeModal("pdf");
++      return;
++    }
++
+     try {
+       setPdfLoading(true);
+ 
+       const response = await authFetch(`/projects/${projectId}/pdf`);
+ 
+       if (!response.ok) {
++        if (response.status === 402) {
++          setUpgradeModal("pdf");
++          return;
++        }
++
+         let message = "Failed to generate PDF report";
+         try {
+           const data = await response.json();
+@@ -90,9 +112,8 @@ export default function ProjectPage() {
+       link.click();
+       link.remove();
+       window.URL.revokeObjectURL(url);
+-    } catch (err: any) {
+-      console.error("PDF Error:", err);
+-      alert(err.message || "Failed to generate report");
++    } catch (err) {
++      handleApiError(err, "Failed to generate report");
+     } finally {
+       setPdfLoading(false);
+     }
+@@ -101,13 +122,24 @@ export default function ProjectPage() {
+   async function generateBootstrapPrompt() {
+     if (!projectId) return;
+ 
++    if (subscription && !subscription.can_generate_llm_prompt) {
++      setUpgradeModal("prompt");
++      return;
++    }
++
+     try {
+       setPromptLoading(true);
+       const response = await authFetch(`/projects/${projectId}/bootstrap-prompt`);
++
++      if (response.status === 402) {
++        setUpgradeModal("prompt");
++        return;
++      }
++
+       if (!response.ok) throw new Error("Failed to generate starter prompt");
+       setBootstrapPrompt(await response.text());
+-    } catch (err: any) {
+-      alert(err.message || "Failed to generate starter prompt");
++    } catch (err) {
++      handleApiError(err, "Failed to generate starter prompt");
+     } finally {
+       setPromptLoading(false);
+     }
+@@ -186,7 +218,10 @@ export default function ProjectPage() {
+         disabled:opacity-50
+       "
+             >
+-              <span className="relative z-10">
++              <span className="relative z-10 flex items-center justify-center gap-2">
++                {subscription && !subscription.can_export_pdf && (
++                  <Lock size={14} />
++                )}
+                 {pdfLoading
+                   ? "Generating Report..."
+                   : "Export Startup Intelligence Report"}
+@@ -249,7 +284,7 @@ export default function ProjectPage() {
+         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+           <div className="flex flex-wrap items-center justify-between gap-4">
+             <div><h2 className="text-xl font-semibold text-white">Starter Prompt</h2><p className="mt-1 text-sm text-zinc-400">Generate a complete implementation prompt from this project.</p></div>
+-            <button type="button" onClick={generateBootstrapPrompt} disabled={promptLoading} className="rounded-xl bg-cyan-500 px-4 py-2 font-medium text-black disabled:opacity-60">{promptLoading ? "Generating..." : "Generate Starter Prompt"}</button>
++            <button type="button" onClick={generateBootstrapPrompt} disabled={promptLoading} className="flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 font-medium text-black disabled:opacity-60">{subscription && !subscription.can_generate_llm_prompt && <Lock size={14} />}{promptLoading ? "Generating..." : "Generate Starter Prompt"}</button>
+           </div>
+           {bootstrapPrompt && <div className="mt-5 space-y-3"><textarea readOnly value={bootstrapPrompt} rows={14} className="w-full resize-y rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-zinc-200" /><button type="button" onClick={() => navigator.clipboard.writeText(bootstrapPrompt)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white hover:bg-white/10">Copy</button></div>}
+         </section>
+@@ -260,6 +295,15 @@ export default function ProjectPage() {
+ 
+         onProjectUpdate={loadProject}
+       />
++
++      <UpgradeModal
++        open={upgradeModal !== null}
++        onClose={() => setUpgradeModal(null)}
++        featureName={
++          upgradeModal === "pdf" ? "PDF Export" : "LLM Prompt Generator"
++        }
++        requiredPlan="pro"
++      />
+     </main>
+   );
+ }
+diff --git a/src/components/billing/FeatureLock.tsx b/src/components/billing/FeatureLock.tsx
+new file mode 100644
+index 0000000..00c61d4
+--- /dev/null
++++ b/src/components/billing/FeatureLock.tsx
+@@ -0,0 +1,72 @@
++"use client";
++
++import { useState, type ReactNode } from "react";
++import { Lock } from "lucide-react";
++
++import UpgradeModal from "@/components/billing/UpgradeModal";
++
++interface FeatureLockProps {
++  /** Whether the current user already has access -- render `children`
++   * as-is when true, a locked placeholder when false. */
++  unlocked: boolean;
++  featureName: string;
++  requiredPlan?: "pro" | "max";
++  children: ReactNode;
++  /** Optional custom locked-state content. Defaults to a generic
++   * "locked" card sized to fill its container. */
++  lockedFallback?: ReactNode;
++  className?: string;
++}
++
++/**
++ * Client-side gating is a UX convenience only -- every one of these
++ * features is independently enforced by the backend (require_pro /
++ * require_max), so this component being skipped, hidden, or bypassed
++ * via devtools can't actually unlock anything.
++ */
++export default function FeatureLock({
++  unlocked,
++  featureName,
++  requiredPlan = "pro",
++  children,
++  lockedFallback,
++  className,
++}: FeatureLockProps) {
++  const [modalOpen, setModalOpen] = useState(false);
++
++  if (unlocked) {
++    return <>{children}</>;
++  }
++
++  return (
++    <>
++      <button
++        type="button"
++        onClick={() => setModalOpen(true)}
++        className={
++          className ??
++          "flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 text-left transition hover:border-cyan-400/30 hover:bg-white/[0.04]"
++        }
++      >
++        {lockedFallback ?? (
++          <>
++            <span className="text-sm font-medium text-zinc-300">
++              {featureName}
++            </span>
++            <span className="flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-1 text-xs font-semibold text-cyan-300">
++              <Lock size={12} />
++              {requiredPlan === "max" ? "Max" : "Pro"}
++            </span>
++          </>
++        )}
++      </button>
++
++      <UpgradeModal
++        open={modalOpen}
++        onClose={() => setModalOpen(false)}
++        featureName={featureName}
++        requiredPlan={requiredPlan}
++      />
++    </>
++  );
++}
+diff --git a/src/components/billing/PlanWidget.tsx b/src/components/billing/PlanWidget.tsx
+index 9fed92d..69d95dc 100644
+--- a/src/components/billing/PlanWidget.tsx
++++ b/src/components/billing/PlanWidget.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { Sparkles } from "lucide-react";
++import { Sparkles, Gem } from "lucide-react";
+ 
+ import { useSubscription } from "@/hooks/useSubscription";
+ 
+@@ -29,17 +29,49 @@ export default function PlanWidget() {
+     );
+   }
+ 
++  if (subscription.is_max) {
++    return (
++      <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-fuchsia-500/10 to-violet-500/10 p-4">
++        <div className="flex items-center gap-2">
++          <Gem size={14} className="text-violet-300" />
++          <span className="text-sm font-semibold text-white">Max Plan</span>
++        </div>
++
++        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
++          Unlimited generations. Every premium capability unlocked.
++        </p>
++      </div>
++    );
++  }
++
+   if (subscription.is_pro) {
+     return (
+       <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 p-4">
+-        <div className="flex items-center gap-2">
+-          <Sparkles size={14} className="text-cyan-400" />
+-          <span className="text-sm font-semibold text-white">Pro Plan</span>
++        <div className="flex items-center justify-between">
++          <div className="flex items-center gap-2">
++            <Sparkles size={14} className="text-cyan-400" />
++            <span className="text-sm font-semibold text-white">Pro Plan</span>
++          </div>
++          <span className="text-xs text-zinc-400">
++            {subscription.generations_used ?? 0} /{" "}
++            {subscription.generations_limit ?? 15} this week
++          </span>
+         </div>
+ 
+         <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+-          Unlimited generations, PDF export & AI suggestions unlocked.
++          15 generations/week, PDF export & AI suggestions unlocked.
+         </p>
++
++        <Link
++          href="/pricing"
++          className="
++            mt-3 block rounded-lg border border-violet-400/30 bg-violet-500/10
++            px-3 py-2 text-center text-xs font-semibold text-violet-200
++            transition-transform hover:scale-[1.02]
++          "
++        >
++          Upgrade to Max
++        </Link>
+       </div>
+     );
+   }
+@@ -80,7 +112,7 @@ export default function PlanWidget() {
+           transition-transform hover:scale-[1.02]
+         "
+       >
+-        Upgrade to Pro
++        Upgrade Plan
+       </Link>
+     </div>
+   );
+diff --git a/src/components/billing/PremiumBadge.tsx b/src/components/billing/PremiumBadge.tsx
+index 14bdc4a..203d1dc 100644
+--- a/src/components/billing/PremiumBadge.tsx
++++ b/src/components/billing/PremiumBadge.tsx
+@@ -1,62 +1,78 @@
+ "use client";
+ 
+-import { Crown } from "lucide-react";
++import { Crown, Gem } from "lucide-react";
+ import { useSubscription } from "@/hooks/useSubscription";
+ 
+ export default function PremiumBadge() {
+   const { subscription } = useSubscription();
+ 
+-  if (!subscription?.is_pro) {
++  if (subscription?.is_max) {
+     return (
+-        <div
+-            className="
+-                hidden
+-                sm:flex
+-                items-center
+-                rounded-full
+-                border
+-                border-blue-500/30
+-                bg-gradient-to-r
+-                from-blue-500/10
+-                via-purple-500/10
+-                to-cyan-400/10
+-                px-3
+-                py-2
+-                backdrop-blur-xl
+-                animate-pulse
+-                shadow-[0_0_25px_rgba(59,130,246,0.35)]
+-            "
+-            >
+-            <span
+-                className="
+-                text-sm
+-                font-medium
+-                text-blue-200
+-                "
+-            >
+-                Basic
+-            </span>
+-        </div>
++      <div
++        className="
++          hidden sm:flex items-center gap-1.5 rounded-full
++          border border-violet-400/30
++          bg-gradient-to-r
++          from-fuchsia-400/10
++          via-violet-400/10
++          to-fuchsia-400/10
++          px-3.5 py-2
++        "
++      >
++        <Gem size={14} className="text-violet-300" />
++        <span className="text-sm font-semibold tracking-wide text-violet-200">
++          MAX
++        </span>
++      </div>
+     );
+   }
+ 
++  if (subscription?.is_pro) {
++    return (
++      <div
++        className="
++          hidden sm:flex items-center gap-1.5 rounded-full
++          border border-amber-400/30
++          bg-gradient-to-r
++          from-amber-400/10
++          via-yellow-400/10
++          to-amber-400/10
++          px-3.5 py-2
++        "
++      >
++        <Crown size={14} className="text-amber-400" />
++        <span className="text-sm font-semibold tracking-wide text-amber-300">
++          PRO
++        </span>
++      </div>
++    );
++  }
++
++  const used = subscription?.generations_used ?? 0;
++  const limit = subscription?.generations_limit ?? 3;
++
+   return (
+     <div
+       className="
+-        hidden sm:flex items-center gap-1.5 rounded-full
+-        border border-amber-400/30
++        hidden
++        sm:flex
++        items-center
++        gap-1.5
++        rounded-full
++        border
++        border-blue-500/30
+         bg-gradient-to-r
+-        from-amber-400/10
+-        via-yellow-400/10
+-        to-amber-400/10
+-        px-3.5 py-2
++        from-blue-500/10
++        via-purple-500/10
++        to-cyan-400/10
++        px-3
++        py-2
++        backdrop-blur-xl
+       "
+     >
+-      <Crown size={14} className="text-amber-400" />
+-
+-      <span className="text-sm font-semibold tracking-wide text-amber-300">
+-        PRO
++      <span className="text-sm font-medium text-blue-200">
++        {subscription ? `FREE \u2022 ${used}/${limit}` : "FREE"}
+       </span>
+     </div>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/src/components/billing/SubscriptionCard.tsx b/src/components/billing/SubscriptionCard.tsx
+index 6c03a46..39ffda3 100644
+--- a/src/components/billing/SubscriptionCard.tsx
++++ b/src/components/billing/SubscriptionCard.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { Crown, Sparkles } from "lucide-react";
++import { Crown, Gem, Sparkles } from "lucide-react";
+ 
+ import { useSubscription } from "@/hooks/useSubscription";
+ 
+@@ -13,10 +13,9 @@ export default function SubscriptionCard() {
+   } = useSubscription();
+ 
+ 
+-
+-  const isPro =
+-    subscription?.is_pro ?? false;
+-
++  const plan = subscription?.plan ?? "free";
++  const isPro = plan === "pro";
++  const isMax = plan === "max";
+ 
+ 
+   if (loading) {
+@@ -37,6 +36,22 @@ export default function SubscriptionCard() {
+   }
+ 
+ 
++  const planLabel =
++    isMax ? "MAX Plan" : isPro ? "PRO Plan" : "Free Plan";
++
++  const planTagline =
++    isMax
++      ? "Unlimited generations. Everything unlocked."
++      : isPro
++        ? "Your AI workspace is unlocked."
++        : "Upgrade to unlock advanced AI capabilities.";
++
++  const usageLine =
++    isMax
++      ? "Unlimited generations"
++      : `${subscription?.generations_used ?? 0} / ${
++          subscription?.generations_limit ?? (isPro ? 15 : 3)
++        } generations used this week`;
+ 
+ 
+   return (
+@@ -76,8 +91,6 @@ export default function SubscriptionCard() {
+ 
+ 
+ 
+-
+-
+       <div
+         className="
+           relative
+@@ -99,14 +112,8 @@ export default function SubscriptionCard() {
+             "
+           >
+ 
+-            {
+-              isPro && (
+-                <Crown
+-                  size={20}
+-                  className="text-amber-400"
+-                />
+-              )
+-            }
++            {isMax && <Gem size={20} className="text-violet-300" />}
++            {isPro && !isMax && <Crown size={20} className="text-amber-400" />}
+ 
+ 
+             <h2
+@@ -116,11 +123,7 @@ export default function SubscriptionCard() {
+                 text-white
+               "
+             >
+-              {
+-                isPro
+-                  ? "PRO Plan"
+-                  : "Free Plan"
+-              }
++              {planLabel}
+             </h2>
+ 
+ 
+@@ -129,7 +132,6 @@ export default function SubscriptionCard() {
+ 
+ 
+ 
+-
+           <p
+             className="
+               text-sm
+@@ -137,14 +139,14 @@ export default function SubscriptionCard() {
+             "
+           >
+ 
+-            {
+-              isPro
+-                ? "Your AI workspace is unlocked."
+-                : "Upgrade to unlock advanced AI capabilities."
+-            }
++            {planTagline}
+ 
+           </p>
+ 
++          <p className="mt-2 text-xs text-zinc-500">
++            {usageLine}
++          </p>
++
+ 
+         </div>
+ 
+@@ -159,17 +161,21 @@ export default function SubscriptionCard() {
+             text-xs
+             font-semibold
+             ${
+-              isPro
+-                ? "bg-amber-400/10 text-amber-300 border border-amber-400/30"
+-                : "bg-blue-400/10 text-blue-300 border border-blue-400/30"
++              isMax
++                ? "bg-violet-400/10 text-violet-200 border border-violet-400/30"
++                : isPro
++                  ? "bg-amber-400/10 text-amber-300 border border-amber-400/30"
++                  : "bg-blue-400/10 text-blue-300 border border-blue-400/30"
+             }
+           `}
+         >
+ 
+           {
+-            isPro
+-              ? "ACTIVE"
+-              : "BASIC"
++            isMax
++              ? "MAX"
++              : isPro
++                ? "ACTIVE"
++                : "BASIC"
+           }
+ 
+         </div>
+@@ -180,9 +186,6 @@ export default function SubscriptionCard() {
+ 
+ 
+ 
+-
+-
+-
+       {/* Benefits */}
+ 
+       <div
+@@ -199,7 +202,7 @@ export default function SubscriptionCard() {
+             "AI Startup Planner",
+             "Research Agent",
+             "AI Judge Evaluation",
+-            "Premium Reports",
++            isPro || isMax ? "Premium PDF Reports" : "Project Reports",
+           ].map((item) => (
+ 
+             <div
+@@ -228,12 +231,8 @@ export default function SubscriptionCard() {
+ 
+       </div>
+ 
+-
+-
+-
+-
+     </div>
+ 
+   );
+ 
+-}
+\ No newline at end of file
++}
+diff --git a/src/components/billing/UpgradeModal.tsx b/src/components/billing/UpgradeModal.tsx
+new file mode 100644
+index 0000000..1a01a29
+--- /dev/null
++++ b/src/components/billing/UpgradeModal.tsx
+@@ -0,0 +1,112 @@
++"use client";
++
++import { X, Lock, Loader2 } from "lucide-react";
++import Link from "next/link";
++
++import { useRazorpayCheckout } from "@/hooks/useRazorpayCheckout";
++import { useSubscription } from "@/hooks/useSubscription";
++
++interface UpgradeModalProps {
++  open: boolean;
++  onClose: () => void;
++  /** e.g. "Idea Generator", "PDF Export" -- used in the copy. */
++  featureName: string;
++  /** Which plan unlocks this feature. Defaults to "pro" since every
++   * current premium feature except unlimited generations is Pro+Max. */
++  requiredPlan?: "pro" | "max";
++}
++
++const PLAN_COPY = {
++  pro: {
++    label: "Pro",
++    price: "\u20b999/month",
++    blurb:
++      "Unlock Idea Generator, Architecture Agent, PDF Export, LLM Prompt Generator and AI Suggestions with Pro.",
++  },
++  max: {
++    label: "Max",
++    price: "\u20b9299/month",
++    blurb: "Unlock unlimited project generations with Max.",
++  },
++};
++
++export default function UpgradeModal({
++  open,
++  onClose,
++  featureName,
++  requiredPlan = "pro",
++}: UpgradeModalProps) {
++  const { refresh } = useSubscription();
++  const { startCheckout, loading } = useRazorpayCheckout(() => {
++    refresh();
++    onClose();
++  });
++
++  if (!open) return null;
++
++  const copy = PLAN_COPY[requiredPlan];
++
++  return (
++    <div
++      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
++      role="dialog"
++      aria-modal="true"
++      aria-labelledby="upgrade-modal-title"
++      onClick={onClose}
++    >
++      <div
++        onClick={(e) => e.stopPropagation()}
++        className="relative w-full max-w-md rounded-3xl border border-white/10 bg-[#0d1117] p-8 shadow-2xl"
++      >
++        <button
++          onClick={onClose}
++          aria-label="Close"
++          className="absolute right-5 top-5 text-zinc-500 transition hover:text-white"
++        >
++          <X size={20} />
++        </button>
++
++        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600">
++          <Lock size={22} className="text-white" />
++        </div>
++
++        <h2
++          id="upgrade-modal-title"
++          className="mt-5 text-xl font-bold text-white"
++        >
++          Upgrade to {copy.label}
++        </h2>
++
++        <p className="mt-2 text-sm leading-6 text-zinc-400">
++          {featureName ? `${featureName} is a ${copy.label} feature. ` : ""}
++          {copy.blurb}
++        </p>
++
++        <div className="mt-7 flex flex-col gap-3">
++          <button
++            onClick={() => startCheckout(requiredPlan, 1)}
++            disabled={loading}
++            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 font-semibold text-white transition hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
++          >
++            {loading ? (
++              <>
++                <Loader2 size={18} className="animate-spin" />
++                Opening checkout...
++              </>
++            ) : (
++              `Upgrade to ${copy.label} \u2014 ${copy.price}`
++            )}
++          </button>
++
++          <Link
++            href="/pricing"
++            onClick={onClose}
++            className="rounded-xl border border-white/10 px-6 py-3 text-center font-medium text-zinc-300 transition hover:bg-white/5"
++          >
++            View Plans
++          </Link>
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/landing/PricingSection.tsx b/src/components/landing/PricingSection.tsx
+index 227bc50..dce9d74 100644
+--- a/src/components/landing/PricingSection.tsx
++++ b/src/components/landing/PricingSection.tsx
+@@ -1,32 +1,37 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { Check, X, Sparkles } from "lucide-react";
++import { Check, X, Sparkles, Gem } from "lucide-react";
+ 
+ import Reveal from "@/components/landing/Reveal";
+ 
+ // Mirrors the plan data on /pricing (src/app/pricing/page.tsx). Kept in
+ // sync manually since the live page needs auth/subscription state that
+ // shouldn't be fetched from the public landing page.
+-const FREE_FEATURES: { label: string; included: boolean }[] = [
++const BASIC_FEATURES: { label: string; included: boolean }[] = [
+   { label: "Create an account", included: true },
+   { label: "3 project generations / week", included: true },
+   { label: "View & save generated projects", included: true },
+   { label: "PDF export", included: false },
+-  { label: "AI suggestions & project editing", included: false },
++  { label: "Idea Generator & AI suggestions", included: false },
+ ];
+ 
+ const PRO_FEATURES: string[] = [
+-  "Unlimited project generations",
+-  "Full agent pipeline: Idea, Research, Architecture, Judge & Pitch",
++  "15 generations / week",
++  "Idea Generator & Architecture Agent",
++  "PDF export & LLM Prompt Generator",
+   "Full project editing & AI suggestions",
+-  "Unlimited saved projects",
+-  "Premium PDF export",
++];
++
++const MAX_FEATURES: string[] = [
++  "Unlimited generations",
++  "Everything in Pro",
++  "All premium capabilities",
+ ];
+ 
+ export default function PricingSection() {
+   return (
+-    <section id="pricing" className="mx-auto max-w-5xl px-6 py-28 sm:py-32">
++    <section id="pricing" className="mx-auto max-w-6xl px-6 py-28 sm:py-32">
+       <Reveal className="text-center">
+         <p className="font-semibold uppercase tracking-[0.3em] text-cyan-400">
+           Pricing
+@@ -35,15 +40,15 @@ export default function PricingSection() {
+           Simple, honest pricing
+         </h2>
+         <p className="mx-auto mt-6 max-w-xl text-lg text-zinc-400">
+-          Try HackMind AI free. Upgrade to Pro whenever you&rsquo;re ready to
+-          build without limits.
++          Try HackMind AI free. Upgrade whenever you&rsquo;re ready to build
++          without limits.
+         </p>
+       </Reveal>
+ 
+-      <div className="mt-16 grid gap-6 md:grid-cols-2">
++      <div className="mt-16 grid gap-6 lg:grid-cols-3">
+         <Reveal direction="right">
+           <div className="h-full rounded-3xl border border-white/10 bg-white/[0.03] p-8 backdrop-blur-xl">
+-            <h3 className="text-lg font-semibold text-zinc-300">Free</h3>
++            <h3 className="text-lg font-semibold text-zinc-300">Basic</h3>
+             <p className="mt-2 text-4xl font-bold text-white">
+               &#8377;0
+               <span className="text-base font-normal text-zinc-500"> / forever</span>
+@@ -52,7 +57,7 @@ export default function PricingSection() {
+               Enough to see what HackMind AI can build for you.
+             </p>
+             <ul className="mt-8 space-y-4">
+-              {FREE_FEATURES.map((f) => (
++              {BASIC_FEATURES.map((f) => (
+                 <li key={f.label} className="flex items-start gap-3 text-sm">
+                   {f.included ? (
+                     <Check size={18} className="mt-0.5 shrink-0 text-emerald-400" />
+@@ -74,7 +79,7 @@ export default function PricingSection() {
+           </div>
+         </Reveal>
+ 
+-        <Reveal direction="left">
++        <Reveal delay={0.08}>
+           <div className="relative h-full overflow-hidden rounded-3xl border border-cyan-500/40 bg-gradient-to-br from-blue-600/10 via-indigo-600/10 to-cyan-500/10 p-8 backdrop-blur-xl">
+             <div className="absolute right-6 top-6 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-300">
+               Recommended
+@@ -87,7 +92,7 @@ export default function PricingSection() {
+               <span className="text-base font-normal text-zinc-400"> / month</span>
+             </p>
+             <p className="mt-4 text-sm text-zinc-400">
+-              Everything HackMind AI can do, with no artificial limits.
++              15 generations/week and every premium capability.
+             </p>
+             <ul className="mt-8 space-y-4">
+               {PRO_FEATURES.map((label) => (
+@@ -108,6 +113,38 @@ export default function PricingSection() {
+             </p>
+           </div>
+         </Reveal>
++
++        <Reveal direction="left" delay={0.16}>
++          <div className="h-full overflow-hidden rounded-3xl border border-violet-500/40 bg-gradient-to-br from-fuchsia-600/10 via-violet-600/10 to-purple-600/10 p-8 backdrop-blur-xl">
++            <h3 className="flex items-center gap-2 text-lg font-semibold text-white">
++              Max <Gem size={16} className="text-violet-300" />
++            </h3>
++            <p className="mt-2 text-4xl font-bold text-white">
++              &#8377;299
++              <span className="text-base font-normal text-zinc-400"> / month</span>
++            </p>
++            <p className="mt-4 text-sm text-zinc-400">
++              No limits, ever. Built for teams who ship constantly.
++            </p>
++            <ul className="mt-8 space-y-4">
++              {MAX_FEATURES.map((label) => (
++                <li key={label} className="flex items-start gap-3 text-sm">
++                  <Check size={18} className="mt-0.5 shrink-0 text-violet-300" />
++                  <span className="text-zinc-100">{label}</span>
++                </li>
++              ))}
++            </ul>
++            <Link
++              href="/pricing"
++              className="mt-8 block w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 py-3 text-center font-semibold text-white transition hover:scale-[1.02]"
++            >
++              Upgrade to Max
++            </Link>
++            <p className="mt-3 text-center text-xs text-zinc-500">
++              Secure checkout via Razorpay. Cancel anytime.
++            </p>
++          </div>
++        </Reveal>
+       </div>
+     </section>
+   );
+diff --git a/src/hooks/useRazorpayCheckout.ts b/src/hooks/useRazorpayCheckout.ts
+index a251dfa..2f2be6d 100644
+--- a/src/hooks/useRazorpayCheckout.ts
++++ b/src/hooks/useRazorpayCheckout.ts
+@@ -6,6 +6,13 @@ import { toast } from "sonner";
+ import { createOrder, verifyPayment } from "@/services/subscription";
+ import { useAuth } from "@/providers/AuthProvider";
+ 
++type PurchasablePlan = "pro" | "max";
++
++const PLAN_LABELS: Record<PurchasablePlan, string> = {
++  pro: "Pro",
++  max: "Max",
++};
++
+ interface RazorpaySuccessResponse {
+   razorpay_order_id: string;
+   razorpay_payment_id: string;
+@@ -68,7 +75,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
+   const { user } = useAuth();
+   const [loading, setLoading] = useState(false);
+ 
+-  async function startCheckout(months: number = 1) {
++  async function startCheckout(plan: PurchasablePlan, months: number = 1) {
+     try {
+       setLoading(true);
+ 
+@@ -80,7 +87,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
+         return;
+       }
+ 
+-      const order = await createOrder(months);
++      const order = await createOrder(plan, months);
+ 
+       const razorpay = new window.Razorpay({
+         key: order.key,
+@@ -88,7 +95,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
+         currency: order.currency,
+         order_id: order.order_id,
+         name: "HackMind AI",
+-        description: `Pro Plan \u2014 ${months} month${months > 1 ? "s" : ""}`,
++        description: `${PLAN_LABELS[plan]} Plan \u2014 ${months} month${months > 1 ? "s" : ""}`,
+         prefill: {
+           email: user?.email,
+         },
+@@ -103,7 +110,9 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
+               razorpay_signature: response.razorpay_signature,
+             });
+ 
+-            toast.success("Welcome to Pro! All features are now unlocked.");
++            toast.success(
++              `Welcome to ${PLAN_LABELS[plan]}! All features are now unlocked.`,
++            );
+             onSuccess?.();
+           } catch (err) {
+             console.error(err);
+diff --git a/src/services/subscription.ts b/src/services/subscription.ts
+index da7e9f5..4cbdeeb 100644
+--- a/src/services/subscription.ts
++++ b/src/services/subscription.ts
+@@ -1,17 +1,26 @@
+ import { authFetch } from "@/lib/authFetch";
+ import { assertOk } from "@/lib/apiError";
+ 
++export type Plan = "free" | "pro" | "max";
++
+ export interface SubscriptionStatus {
+   user_id: string;
+-  plan: "free" | "pro";
++  plan: Plan;
+   status: "active" | "expired";
+   expires_at: string | null;
+   generations_used: number;
+-  generations_limit: number | null; // null = unlimited (Pro)
++  generations_limit: number | null; // null = unlimited (Max)
+   generations_period: "week";
+   resets_at: string | null; // when the current weekly window resets
+   saved_projects: number;
+-  is_pro: boolean;
++  is_pro: boolean; // true for Pro OR Max
++  is_max: boolean; // true for Max only
++  can_export_pdf: boolean;
++  can_generate_ideas: boolean;
++  can_generate_llm_prompt: boolean;
++  can_apply_ai_suggestions: boolean;
++  can_edit_projects: boolean;
++  can_use_architecture_agent: boolean;
+ }
+ 
+ export async function getSubscription(): Promise<SubscriptionStatus> {
+@@ -25,14 +34,16 @@ export interface CreateOrderResponse {
+   amount: number; // paise
+   currency: string;
+   key: string;
++  plan: "pro" | "max";
+ }
+ 
+ export async function createOrder(
++  plan: "pro" | "max",
+   months: number = 1,
+ ): Promise<CreateOrderResponse> {
+   const response = await authFetch("/payments/create-order", {
+     method: "POST",
+-    body: JSON.stringify({ months }),
++    body: JSON.stringify({ plan, months }),
+   });
+   await assertOk(response, "Failed to start checkout");
+   return response.json();

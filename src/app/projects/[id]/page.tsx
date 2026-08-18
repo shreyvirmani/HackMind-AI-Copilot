@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { Lock } from "lucide-react";
 
 import { authFetch } from "@/lib/authFetch";
+import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
+import { useSubscription } from "@/hooks/useSubscription";
 
 import Header from "@/components/dashboardWorkspace/Header";
 import WorkspaceNav from "@/components/dashboardWorkspace/WorkspaceNav";
@@ -15,9 +18,12 @@ import PitchDeck from "@/components/dashboardWorkspace/PitchDeck";
 import Architecture from "@/components/dashboardWorkspace/Architecture";
 import FloatingChat from "@/components/ai-chat/FloatingChat";
 import BackButton from "@/components/layout/BackButton";
+import UpgradeModal from "@/components/billing/UpgradeModal";
 
 export default function ProjectPage() {
   const params = useParams();
+  const { handleApiError } = useApiErrorHandler();
+  const { subscription } = useSubscription();
 
   const projectId = Array.isArray(params.id) ? params.id[0] : params.id;
 
@@ -30,6 +36,9 @@ export default function ProjectPage() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [promptLoading, setPromptLoading] = useState(false);
   const [bootstrapPrompt, setBootstrapPrompt] = useState("");
+  const [upgradeModal, setUpgradeModal] = useState<
+    null | "pdf" | "prompt"
+  >(null);
 
   async function loadProject() {
     if (!projectId) return;
@@ -60,12 +69,25 @@ export default function ProjectPage() {
   async function downloadReport() {
     if (!projectId) return;
 
+    // Client-side check just avoids the round-trip for a user we
+    // already know is locked out -- the backend enforces this
+    // independently on /projects/{id}/pdf regardless.
+    if (subscription && !subscription.can_export_pdf) {
+      setUpgradeModal("pdf");
+      return;
+    }
+
     try {
       setPdfLoading(true);
 
       const response = await authFetch(`/projects/${projectId}/pdf`);
 
       if (!response.ok) {
+        if (response.status === 402) {
+          setUpgradeModal("pdf");
+          return;
+        }
+
         let message = "Failed to generate PDF report";
         try {
           const data = await response.json();
@@ -90,9 +112,8 @@ export default function ProjectPage() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err: any) {
-      console.error("PDF Error:", err);
-      alert(err.message || "Failed to generate report");
+    } catch (err) {
+      handleApiError(err, "Failed to generate report");
     } finally {
       setPdfLoading(false);
     }
@@ -101,13 +122,24 @@ export default function ProjectPage() {
   async function generateBootstrapPrompt() {
     if (!projectId) return;
 
+    if (subscription && !subscription.can_generate_llm_prompt) {
+      setUpgradeModal("prompt");
+      return;
+    }
+
     try {
       setPromptLoading(true);
       const response = await authFetch(`/projects/${projectId}/bootstrap-prompt`);
+
+      if (response.status === 402) {
+        setUpgradeModal("prompt");
+        return;
+      }
+
       if (!response.ok) throw new Error("Failed to generate starter prompt");
       setBootstrapPrompt(await response.text());
-    } catch (err: any) {
-      alert(err.message || "Failed to generate starter prompt");
+    } catch (err) {
+      handleApiError(err, "Failed to generate starter prompt");
     } finally {
       setPromptLoading(false);
     }
@@ -186,7 +218,10 @@ export default function ProjectPage() {
         disabled:opacity-50
       "
             >
-              <span className="relative z-10">
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {subscription && !subscription.can_export_pdf && (
+                  <Lock size={14} />
+                )}
                 {pdfLoading
                   ? "Generating Report..."
                   : "Export Startup Intelligence Report"}
@@ -249,7 +284,7 @@ export default function ProjectPage() {
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div><h2 className="text-xl font-semibold text-white">Starter Prompt</h2><p className="mt-1 text-sm text-zinc-400">Generate a complete implementation prompt from this project.</p></div>
-            <button type="button" onClick={generateBootstrapPrompt} disabled={promptLoading} className="rounded-xl bg-cyan-500 px-4 py-2 font-medium text-black disabled:opacity-60">{promptLoading ? "Generating..." : "Generate Starter Prompt"}</button>
+            <button type="button" onClick={generateBootstrapPrompt} disabled={promptLoading} className="flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 font-medium text-black disabled:opacity-60">{subscription && !subscription.can_generate_llm_prompt && <Lock size={14} />}{promptLoading ? "Generating..." : "Generate Starter Prompt"}</button>
           </div>
           {bootstrapPrompt && <div className="mt-5 space-y-3"><textarea readOnly value={bootstrapPrompt} rows={14} className="w-full resize-y rounded-xl border border-white/10 bg-black/30 p-4 text-sm text-zinc-200" /><button type="button" onClick={() => navigator.clipboard.writeText(bootstrapPrompt)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-white hover:bg-white/10">Copy</button></div>}
         </section>
@@ -259,6 +294,15 @@ export default function ProjectPage() {
         projectId={Number(projectId)}
 
         onProjectUpdate={loadProject}
+      />
+
+      <UpgradeModal
+        open={upgradeModal !== null}
+        onClose={() => setUpgradeModal(null)}
+        featureName={
+          upgradeModal === "pdf" ? "PDF Export" : "LLM Prompt Generator"
+        }
+        requiredPlan="pro"
       />
     </main>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Gem } from "lucide-react";
 
 import { useSubscription } from "@/hooks/useSubscription";
 
@@ -29,17 +29,49 @@ export default function PlanWidget() {
     );
   }
 
-  if (subscription.is_pro) {
+  if (subscription.is_max) {
     return (
-      <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 p-4">
+      <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-fuchsia-500/10 to-violet-500/10 p-4">
         <div className="flex items-center gap-2">
-          <Sparkles size={14} className="text-cyan-400" />
-          <span className="text-sm font-semibold text-white">Pro Plan</span>
+          <Gem size={14} className="text-violet-300" />
+          <span className="text-sm font-semibold text-white">Max Plan</span>
         </div>
 
         <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-          Unlimited generations, PDF export & AI suggestions unlocked.
+          Unlimited generations. Every premium capability unlocked.
         </p>
+      </div>
+    );
+  }
+
+  if (subscription.is_pro) {
+    return (
+      <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles size={14} className="text-cyan-400" />
+            <span className="text-sm font-semibold text-white">Pro Plan</span>
+          </div>
+          <span className="text-xs text-zinc-400">
+            {subscription.generations_used ?? 0} /{" "}
+            {subscription.generations_limit ?? 15} this week
+          </span>
+        </div>
+
+        <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+          15 generations/week, PDF export & AI suggestions unlocked.
+        </p>
+
+        <Link
+          href="/pricing"
+          className="
+            mt-3 block rounded-lg border border-violet-400/30 bg-violet-500/10
+            px-3 py-2 text-center text-xs font-semibold text-violet-200
+            transition-transform hover:scale-[1.02]
+          "
+        >
+          Upgrade to Max
+        </Link>
       </div>
     );
   }
@@ -80,7 +112,7 @@ export default function PlanWidget() {
           transition-transform hover:scale-[1.02]
         "
       >
-        Upgrade to Pro
+        Upgrade Plan
       </Link>
     </div>
   );

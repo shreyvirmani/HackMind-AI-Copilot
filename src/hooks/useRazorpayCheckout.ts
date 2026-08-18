@@ -6,6 +6,13 @@ import { toast } from "sonner";
 import { createOrder, verifyPayment } from "@/services/subscription";
 import { useAuth } from "@/providers/AuthProvider";
 
+type PurchasablePlan = "pro" | "max";
+
+const PLAN_LABELS: Record<PurchasablePlan, string> = {
+  pro: "Pro",
+  max: "Max",
+};
+
 interface RazorpaySuccessResponse {
   razorpay_order_id: string;
   razorpay_payment_id: string;
@@ -68,7 +75,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
 
-  async function startCheckout(months: number = 1) {
+  async function startCheckout(plan: PurchasablePlan, months: number = 1) {
     try {
       setLoading(true);
 
@@ -80,7 +87,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
         return;
       }
 
-      const order = await createOrder(months);
+      const order = await createOrder(plan, months);
 
       const razorpay = new window.Razorpay({
         key: order.key,
@@ -88,7 +95,7 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
         currency: order.currency,
         order_id: order.order_id,
         name: "HackMind AI",
-        description: `Pro Plan \u2014 ${months} month${months > 1 ? "s" : ""}`,
+        description: `${PLAN_LABELS[plan]} Plan \u2014 ${months} month${months > 1 ? "s" : ""}`,
         prefill: {
           email: user?.email,
         },
@@ -103,7 +110,9 @@ export function useRazorpayCheckout(onSuccess?: () => void) {
               razorpay_signature: response.razorpay_signature,
             });
 
-            toast.success("Welcome to Pro! All features are now unlocked.");
+            toast.success(
+              `Welcome to ${PLAN_LABELS[plan]}! All features are now unlocked.`,
+            );
             onSuccess?.();
           } catch (err) {
             console.error(err);
