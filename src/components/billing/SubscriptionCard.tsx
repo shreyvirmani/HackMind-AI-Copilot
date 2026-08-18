@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Sparkles } from "lucide-react";
+import { Crown, Gem, Sparkles } from "lucide-react";
 
 import { useSubscription } from "@/hooks/useSubscription";
 
@@ -13,10 +13,9 @@ export default function SubscriptionCard() {
   } = useSubscription();
 
 
-
-  const isPro =
-    subscription?.is_pro ?? false;
-
+  const plan = subscription?.plan ?? "free";
+  const isPro = plan === "pro";
+  const isMax = plan === "max";
 
 
   if (loading) {
@@ -37,6 +36,22 @@ export default function SubscriptionCard() {
   }
 
 
+  const planLabel =
+    isMax ? "MAX Plan" : isPro ? "PRO Plan" : "Free Plan";
+
+  const planTagline =
+    isMax
+      ? "Unlimited generations. Everything unlocked."
+      : isPro
+        ? "Your AI workspace is unlocked."
+        : "Upgrade to unlock advanced AI capabilities.";
+
+  const usageLine =
+    isMax
+      ? "Unlimited generations"
+      : `${subscription?.generations_used ?? 0} / ${
+          subscription?.generations_limit ?? (isPro ? 15 : 3)
+        } generations used this week`;
 
 
   return (
@@ -76,8 +91,6 @@ export default function SubscriptionCard() {
 
 
 
-
-
       <div
         className="
           relative
@@ -99,14 +112,8 @@ export default function SubscriptionCard() {
             "
           >
 
-            {
-              isPro && (
-                <Crown
-                  size={20}
-                  className="text-amber-400"
-                />
-              )
-            }
+            {isMax && <Gem size={20} className="text-violet-300" />}
+            {isPro && !isMax && <Crown size={20} className="text-amber-400" />}
 
 
             <h2
@@ -116,16 +123,11 @@ export default function SubscriptionCard() {
                 text-white
               "
             >
-              {
-                isPro
-                  ? "PRO Plan"
-                  : "Free Plan"
-              }
+              {planLabel}
             </h2>
 
 
           </div>
-
 
 
 
@@ -137,12 +139,12 @@ export default function SubscriptionCard() {
             "
           >
 
-            {
-              isPro
-                ? "Your AI workspace is unlocked."
-                : "Upgrade to unlock advanced AI capabilities."
-            }
+            {planTagline}
 
+          </p>
+
+          <p className="mt-2 text-xs text-zinc-500">
+            {usageLine}
           </p>
 
 
@@ -159,26 +161,27 @@ export default function SubscriptionCard() {
             text-xs
             font-semibold
             ${
-              isPro
-                ? "bg-amber-400/10 text-amber-300 border border-amber-400/30"
-                : "bg-blue-400/10 text-blue-300 border border-blue-400/30"
+              isMax
+                ? "bg-violet-400/10 text-violet-200 border border-violet-400/30"
+                : isPro
+                  ? "bg-amber-400/10 text-amber-300 border border-amber-400/30"
+                  : "bg-blue-400/10 text-blue-300 border border-blue-400/30"
             }
           `}
         >
 
           {
-            isPro
-              ? "ACTIVE"
-              : "BASIC"
+            isMax
+              ? "MAX"
+              : isPro
+                ? "ACTIVE"
+                : "BASIC"
           }
 
         </div>
 
 
       </div>
-
-
-
 
 
 
@@ -199,7 +202,7 @@ export default function SubscriptionCard() {
             "AI Startup Planner",
             "Research Agent",
             "AI Judge Evaluation",
-            "Premium Reports",
+            isPro || isMax ? "Premium PDF Reports" : "Project Reports",
           ].map((item) => (
 
             <div
@@ -227,10 +230,6 @@ export default function SubscriptionCard() {
 
 
       </div>
-
-
-
-
 
     </div>
 
