@@ -1,0 +1,279 @@
+From 7b19f78b6f3f5c220bdc4b5e7974a563f13fdf63 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Thu, 20 Aug 2026 00:03:50 +0000
+Subject: [PATCH] Replace WebSocket workflow progress with advance-loop polling
+
+Companion change to the backend Vercel migration: the backend no
+longer pushes progress over /ws/workflow/{id} (Vercel's serverless
+functions can't hold persistent WebSocket connections). This hook
+now calls POST /workflow/{id}/advance repeatedly instead -- same
+visual stage-by-stage progress, just client-driven instead of
+server-pushed.
+
+Exported function name and returned WorkflowState shape are
+unchanged, so GenerationStatus.tsx needs no changes at all. Works
+identically whether the backend is running on Railway or Vercel.
+---
+ src/hooks/useWorkflowSocket.ts | 204 ++++++++++++++-------------------
+ 1 file changed, 84 insertions(+), 120 deletions(-)
+
+diff --git a/src/hooks/useWorkflowSocket.ts b/src/hooks/useWorkflowSocket.ts
+index fbc31aa..d99515d 100644
+--- a/src/hooks/useWorkflowSocket.ts
++++ b/src/hooks/useWorkflowSocket.ts
+@@ -2,6 +2,8 @@
+ 
+ import { useEffect, useRef, useState } from "react";
+ 
++import { authFetch } from "@/lib/authFetch";
++
+ export type AgentStatus = "waiting" | "running" | "completed";
+ 
+ interface WorkflowState {
+@@ -29,10 +31,31 @@ const DEFAULT_STATE: WorkflowState = {
+   failed: false,
+ };
+ 
++/**
++ * Drives AI-generation progress by repeatedly calling
++ * POST /workflow/{id}/advance -- each call runs exactly one stage
++ * (planner, research, architecture, judge, or pitch) and returns the
++ * updated state, so the UI updates stage-by-stage exactly as it did
++ * with the old WebSocket push.
++ *
++ * This replaces a WebSocket connection to /ws/workflow/{id}. That
++ * relied on the backend keeping the entire multi-minute pipeline
++ * running in memory in a single background task, which only works
++ * on a long-lived server (Railway) -- Vercel's serverless functions
++ * don't support persistent WebSocket connections or guarantee a
++ * background task keeps running after the response is sent. Each
++ * /advance call here is short (one LLM stage), safely inside any
++ * platform's function duration limit, and the backend persists
++ * every stage's result to the database immediately, so nothing is
++ * lost even between separate calls.
++ *
++ * Public contract (exported name + returned shape) is unchanged, so
++ * GenerationStatus.tsx needs no changes at all.
++ */
+ export function useWorkflowSocket() {
+   const [state, setState] = useState<WorkflowState>(DEFAULT_STATE);
+ 
+-  const socketRef = useRef<WebSocket | null>(null);
++  const cancelledRef = useRef(false);
+ 
+   useEffect(() => {
+     const workflowId = sessionStorage.getItem("hackmind-workflow-id");
+@@ -41,150 +64,91 @@ export function useWorkflowSocket() {
+       return;
+     }
+ 
+-    const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+-
+-    const wsUrl = API_URL.replace(/^http/, "ws") + `/ws/workflow/${workflowId}`;
+-
+-    const socket = new WebSocket(wsUrl);
+-
+-    socketRef.current = socket;
+-
+-    let pingInterval: NodeJS.Timeout;
+-
+-    socket.onopen = () => {
+-      pingInterval = setInterval(() => {
+-        if (socket.readyState === WebSocket.OPEN) {
+-          socket.send("ping");
++    cancelledRef.current = false;
++
++    async function advanceLoop() {
++      while (!cancelledRef.current) {
++        let response: Response;
++
++        try {
++          response = await authFetch(`/workflow/${workflowId}/advance`, {
++            method: "POST",
++          });
++        } catch {
++          // Network hiccup -- brief pause, then retry rather than
++          // failing the whole generation over one dropped request.
++          await sleep(2000);
++          continue;
+         }
+-      }, 10000);
+-    };
+-
+-    socket.onmessage = (event) => {
+-      const message = JSON.parse(event.data);
+-
+-      switch (message.type) {
+-        case "planner_started":
+-          setState((prev) => ({
+-            ...prev,
+-            planner: "running",
+-          }));
+-
+-          break;
+-
+-        case "planner_completed":
+-          setState((prev) => ({
+-            ...prev,
+-            planner: "completed",
+-          }));
+-
+-          break;
+ 
+-        case "research_started":
++        if (response.status === 404) {
+           setState((prev) => ({
+             ...prev,
+-            research: "running",
+-          }));
+-
+-          break;
+-
+-        case "research_completed":
+-          setState((prev) => ({
+-            ...prev,
+-            research: "completed",
+-          }));
+-
+-          break;
+-
+-        case "architecture_started":
+-          setState((prev) => ({
+-            ...prev,
+-            architecture: "running",
+-          }));
+-
+-          break;
+-
+-        case "architecture_completed":
+-          setState((prev) => ({
+-            ...prev,
+-            architecture: "completed",
+-          }));
+-
+-          break;
+-
+-        case "judge_started":
+-          setState((prev) => ({
+-            ...prev,
+-            judge: "running",
++            failed: true,
++            error: "This workflow could not be found.",
+           }));
++          return;
++        }
+ 
+-          break;
+-
+-        case "judge_completed":
+-          setState((prev) => ({
+-            ...prev,
+-            judge: "completed",
+-          }));
++        if (!response.ok) {
++          await sleep(2000);
++          continue;
++        }
+ 
+-          break;
++        const data = await response.json();
+ 
+-        case "pitch_started":
+-          setState((prev) => ({
+-            ...prev,
+-            pitch: "running",
+-          }));
++        if (cancelledRef.current) return;
+ 
+-          break;
++        setState((prev) => ({
++          ...prev,
++          planner: toStatus(data.planner),
++          research: toStatus(data.research),
++          architecture: toStatus(data.architecture),
++          judge: toStatus(data.judge),
++          pitch: toStatus(data.pitch),
++        }));
+ 
+-        case "pitch_completed":
++        if (data.error) {
+           setState((prev) => ({
+             ...prev,
+-            pitch: "completed",
++            failed: true,
++            error: data.error,
+           }));
++          return;
++        }
+ 
+-          break;
+-
+-        case "workflow_completed":
++        if (data.finished) {
+           setState((prev) => ({
+             ...prev,
+             finished: true,
+-            projectId: message.project_id,
++            projectId: data.project_id,
+           }));
++          return;
++        }
+ 
+-          break;
+-
+-        case "workflow_failed":
+-          setState((prev) => ({
+-            ...prev,
+-            failed: true,
+-            error: message.error,
+-          }));
+-
+-          break;
+-
+-        default:
+-          break;
++        // Small pause between stages -- keeps the UI's "running"
++        // pulse visible for a moment rather than flashing through
++        // instantly, and avoids hammering the API back-to-back.
++        await sleep(600);
+       }
+-    };
++    }
+ 
+-    socket.onerror = () => {
+-      // Silent fail.
+-      // Connection issues are handled by socket close.
+-    };
+-
+-    socket.onclose = () => {
+-      if (pingInterval) {
+-        clearInterval(pingInterval);
+-      }
+-    };
++    advanceLoop();
+ 
+     return () => {
+-      if (pingInterval) {
+-        clearInterval(pingInterval);
+-      }
+-
+-      socket.close();
++      cancelledRef.current = true;
+     };
+   }, []);
+ 
+   return state;
+ }
++
++function toStatus(value: string): AgentStatus {
++  if (value === "completed") return "completed";
++  if (value === "running") return "running";
++  return "waiting";
++}
++
++function sleep(ms: number) {
++  return new Promise((resolve) => setTimeout(resolve, ms));
++}
+-- 
+2.43.0
+
